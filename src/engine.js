@@ -92,8 +92,11 @@
 
   /* Derived, frequency-only quantities. Recomputed when line/material/sweep params change. */
   function prepare(P) {
-    const nf = P.nf;
     const fmax = P.fmaxGHz * 1e9;
+    // At least P.nf points (1001), more on long lines: the TDR record, 1/df, must span two round trips of the line
+    // (with 10 % margin for dispersion), or late reflections wrap around to the start. Up to 10 in this stays 1001.
+    const tRT = 2 * P.lenIn * IN * Math.sqrt(1.1 * P.Dk) / C0;
+    const nf = Math.max(P.nf, Math.ceil(2 * tRT * fmax / 100) * 100 + 1);
     const df = fmax / (nf - 1);
     const f = new Float64Array(nf);
     for (let k = 0; k < nf; k++) f[k] = k * df;

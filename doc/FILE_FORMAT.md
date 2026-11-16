@@ -43,7 +43,7 @@ Lengths are always stored in inches, frequencies in GHz or Hz as the key says, i
 | `dsLowHz`, `dsHighHz` | Djordjevic-Sarkar corner frequencies f₁, f₂ | 10 Hz to 1 MHz, 100 GHz to 10 THz |
 | `condLoss` | Skin-effect conductor loss at `condRefGHz` (10 GHz), dB/in | 0 to 2 |
 | `rdc` | DC resistance, Ω/in | 0 to 2 |
-| `fmaxGHz`, `nf` | Sweep from DC to f_max with `nf` points (1001) | 5 to 110 GHz |
+| `fmaxGHz`, `nf` | Sweep from DC to f_max with `nf` points (1001). On lines long enough that the TDR would wrap, the engine uses more points (the record spans two round trips); the file keeps 1001 | 5 to 110 GHz |
 | `zTx`, `zRx` | Port impedances, Ω; Tx is also the TDR source | 10 to 150 (1 mΩ to 1 MΩ with `extremeZ`) |
 | `beta` | Kaiser window β for the TDR | 0 to 14 |
 | `condLossless`, `dielLossless` | Turn off conductor or dielectric loss | |

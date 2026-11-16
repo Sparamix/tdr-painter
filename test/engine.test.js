@@ -227,6 +227,20 @@ const db = (r, i) => 20 * Math.log10(mag(r, i));
     check(`ILD, board launch + via stub, ${g} GHz (dB)`, via.at(g), v, 0.002));
 }
 
+// 11d) Long lines get more sweep points so the TDR does not wrap: up to 10 in nothing changes (1001 points);
+//      a 25 in line at Dk 6 and 110 GHz gets 2401, and a 60 ohm Rx shows up at the right time and level.
+{
+  check('sweep points: 10 in, Dk 6, 110 GHz stays at 1001', E.prepare({ ...base, lenIn: 10, Dk: 6, fmaxGHz: 110 }).nf, 1001, 0);
+  const P = { ...base, lenIn: 25, Dk: 6, fmaxGHz: 110, lossless: true, condLossless: true, dielLossless: true, zRx: 60 };
+  const prep = E.prepare(P);
+  check('sweep points: 25 in, Dk 6, 110 GHz', prep.nf, 2401, 0);
+  const s = E.solve(prep, E.buildCascade(flat(50), [], P));
+  const T = 2 * P.lenIn * IN / prep.vRef, r = E.tdr(prep, s.s11r, s.s11i, 1.3 * T);
+  const at = (t) => { let k = 0; while (r.t[k] < t) k++; return r.rho[k]; };
+  check('25 in line: TDR flat before the far end (rho)', Math.abs(at(0.5 * T)) + Math.abs(at(0.95 * T)), 0, 1e-3);
+  check('25 in line: 60 ohm Rx seen after one round trip (rho)', at(1.1 * T), 10 / 110, 1e-3);
+}
+
 // 11b) Experimental wide impedance range: parser limits, quantization, shorts and opens
 {
   const ok = (name, cond, detail) => { if (!cond) fails++; console.log(`${cond ? 'PASS' : 'FAIL'}  ${name}${cond ? '' : '  ' + detail}`); };
