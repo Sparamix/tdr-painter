@@ -359,6 +359,9 @@ These are stated in the repository on other grounds, and say so where they appea
 - **70 pH for a lifted ground tip:** a contributor's value, matched to a TDR he measured with a 150 µm GSG probe.
   No published value was found. Numbers 24 and 25 give GS and GSG figures for scale only.
 - **2 Ω as a poor probe contact:** an illustrative value. No published typical value was found.
+- **The two backplane examples:** digitized from single-ended TDR plots the author supplied (one line of a
+  differential pair, 30 ps rise), stored in `tools/data/`, with time scaled to fit the canvas. On the shorter channel
+  the single-ended trace matches half of the differential trace of the same plot set to about 1 Ω.
 - **Derivations:** a one-port cannot tell signal-tip from ground-tip resistance, and the two ground tips count in
   parallel; a series R makes the line beyond it read R higher down to DC; a compensated pad behaves like a line of
   √(L/C); a span of another Dk appears len·√(Dk_span/Dk_line) long on a lossless line; the S21 and the peak of the

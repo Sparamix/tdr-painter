@@ -29,6 +29,8 @@ function example({ slug, order, category, name, note, params = {}, paint, elemen
       const s = wIn / 2;
       for (let i = 0; i < NS; i++) { const u = (cellX(i) - xc) / s; if (Math.abs(u) < 4) prof[i] += dz * Math.exp(-0.5 * u * u); }
     },
+    /** Set every cell from fn(x in inches). */
+    set(fn) { for (let i = 0; i < NS; i++) prof[i] = fn(cellX(i)); },
     plateau(xa, xb, level, ramp) {
       const r = Math.max(1e-6, Math.min(ramp, (xb - xa) / 3));
       for (let i = 0; i < NS; i++) {
@@ -51,6 +53,18 @@ function example({ slug, order, category, name, note, params = {}, paint, elemen
   const file = path.join(OUT, `${String(order).padStart(2, '0')}-${slug}.json`);
   fs.writeFileSync(file, JSON.stringify(obj, null, 1) + '\n');
   console.log('wrote', path.relative(process.cwd(), file));
+}
+
+/** A digitized profile from tools/data: { t, z } with t the one-way time in ps from the start of the channel. */
+function readProfile(name) {
+  const rows = fs.readFileSync(path.join(__dirname, 'data', name), 'utf8').trim().split('\n').slice(1).map((l) => l.split(',').map(Number));
+  return { t: rows.map((r) => r[0]), z: rows.map((r) => r[1]) };
+}
+function interp(xs, ys, x) {
+  if (x <= xs[0]) return ys[0];
+  if (x >= xs[xs.length - 1]) return ys[ys.length - 1];
+  let k = 1; while (xs[k] < x) k++;
+  return ys[k - 1] + (ys[k] - ys[k - 1]) * (x - xs[k - 1]) / (xs[k] - xs[k - 1]);
 }
 
 for (const f of fs.readdirSync(OUT)) if (/^\d\d-.*\.json$/.test(f)) fs.unlinkSync(path.join(OUT, f));
@@ -130,6 +144,28 @@ example({
   params: { lenIn: 5 },
   elements: [C(0.6, 0.012, { count: 13, pitch: 0.3 }), C(0.62, 0.012, { count: 13, pitch: 0.3 })],
 });
+/* Backplane channels: card, connector, backplane, connector, card. Single-ended TDRs (one line of a differential pair,
+ * Source 2, 30 ps rise, after a 1000 ps ideal 50 Ω port line) digitized to tools/data/backplane-*-se.csv as one-way
+ * time from the start of the channel. Both are drawn on one time scale, 3.30 ns one-way per 10 in, so the long channel
+ * fills the 10 in canvas (the longest the page allows) and the short one takes 8 in. At Dk 3.35 that is 0.47 of the
+ * original time. On the short channel the single-ended TDR matches half the differential TDR to about 1 Ω. */
+const BP_PS_PER_IN = 330;
+const backplane = (file) => (t, len) => { const p = readProfile(file); t.set((x) => interp(p.t, p.z, x * BP_PS_PER_IN)); };
+example({
+  slug: 'backplane-short', order: 42, category: 'Realistic channels', name: 'Backplane: card, connector, backplane, connector, card',
+  note: 'A card, a connector, a backplane, a connector and a card, digitized from a single-ended TDR of one line of a differential pair. Time is compressed to about half to fit the canvas, on the same scale as the longer channel. The cards sit near 48 Ω and the backplane near 43.5 Ω; each connector dips, then peaks. Painting a TDR as the profile skips masking and the instrument’s edge, and the line’s own loss is added on top, so the TDR here is a little smoother and about 1 Ω higher.',
+  params: { lenIn: 8, condLoss: 0.1, rdc: 0.05 },
+  paint: backplane('backplane-short-se.csv'),
+  view: { zMin: 35, zMax: 55 },
+});
+example({
+  slug: 'backplane-long', order: 43, category: 'Realistic channels', name: 'Backplane, longer: card, connector, backplane, connector, card',
+  note: 'The same build with a longer backplane section, on the same time scale: cards near 42 and 44 Ω, a backplane near 43 to 45 Ω, and connectors with a sharper dip and peak. At the far end the original TDR climbs to about 51.5 Ω, not 50: the series resistance of the whole channel adds up. Here the line’s own loss does the same (0.15 Ω/in DC, 0.1 dB/in skin effect), so the painted profile stops where the climb starts.',
+  params: { lenIn: 10, condLoss: 0.1, rdc: 0.15 },
+  paint: backplane('backplane-long-se.csv'),
+  view: { zMin: 35, zMax: 55 },
+});
+
 /* ---------------- Probing ----------------
  * A GSG probe seen from its calibrated tips, landed on the gold short of a cal substrate or on a 42 Ω microstrip.
  * Contact values: FormFactor's InfinityXT data sheet (INFINITYXT-DS-0820) gives a typical contact resistance
