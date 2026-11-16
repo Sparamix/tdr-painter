@@ -37,7 +37,7 @@ Lengths are always stored in inches, frequencies in GHz or Hz as the key says, i
 
 | Key | Meaning | Range |
 | --- | --- | --- |
-| `lenIn` | Line length, in | 0.25 to 10 |
+| `lenIn` | Line length, in | 0.25 to 25 |
 | `z0` | Line Z₀, Ω (the level Reset profile returns to) | 20 to 120 |
 | `Dk`, `Df`, `frefGHz` | Djordjevic-Sarkar anchor point | Dk 1 to 6, Df 0 to 0.03, f_ref 0.1 to 60 GHz |
 | `dsLowHz`, `dsHighHz` | Djordjevic-Sarkar corner frequencies f₁, f₂ | 10 Hz to 1 MHz, 100 GHz to 10 THz |

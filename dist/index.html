@@ -1089,7 +1089,7 @@ html.compact .card canvas { height: 160px; }
   }
   // Same ranges as the page's sliders (stored in base units: Hz, inches, ohms).
   const LIMITS = {
-    lenIn: [0.25, 10], z0: [20, 120], Dk: [1, 6], Df: [0, 0.03], frefGHz: [0.1, 60],
+    lenIn: [0.25, 25], z0: [20, 120], Dk: [1, 6], Df: [0, 0.03], frefGHz: [0.1, 60],
     dsLowHz: [10, 1e6], dsHighHz: [1e11, 1e13], condLoss: [0, 2], condRefGHz: [10, 10], rdc: [0, 2],
     fmaxGHz: [5, 110], nf: [1001, 1001], zTx: [10, 150], zRx: [10, 150], beta: [0, 14],
   };
@@ -2171,7 +2171,7 @@ html.compact .card canvas { height: 160px; }
   /* ---------- setup rail ---------- */
   const GROUPS = [
     { key: 'line', title: 'Transmission line', master: true, items: [
-      { k: 'lenIn', label: 'Length', unit: 'in', min: 0.25, max: 10, step: 0.05, m: { unit: 'mm', f: 25.4, step: 0.5 } },
+      { k: 'lenIn', label: 'Length', unit: 'in', min: 0.25, max: 25, step: 0.05, m: { unit: 'mm', f: 25.4, step: 0.5 } },
       { k: 'z0', label: 'Line Z₀', tip: 'The impedance Reset profile and Erase paint back to, and the line the loss settings describe', unit: 'Ω', min: 20, max: 120, step: 0.5 },
     ] },
     { key: 'diel', title: 'Dielectric, Djordjevic-Sarkar', loss: { k: 'dielLossless', label: 'Lossless dielectric (Df = 0)' }, note: 'Defaults: MEGTRON 6 R-5775(N) laminate, Dk 3.35 and Df 0.004 at 12 GHz (Panasonic data sheet No. 17061630, 2017; 0.75 mm core, disk-resonator method). The 2022 sheet gives 3.34 and 0.0037 at 13 GHz.', items: [

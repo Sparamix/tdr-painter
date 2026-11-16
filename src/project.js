@@ -24,7 +24,7 @@
   }
   // Same ranges as the page's sliders (stored in base units: Hz, inches, ohms).
   const LIMITS = {
-    lenIn: [0.25, 10], z0: [20, 120], Dk: [1, 6], Df: [0, 0.03], frefGHz: [0.1, 60],
+    lenIn: [0.25, 25], z0: [20, 120], Dk: [1, 6], Df: [0, 0.03], frefGHz: [0.1, 60],
     dsLowHz: [10, 1e6], dsHighHz: [1e11, 1e13], condLoss: [0, 2], condRefGHz: [10, 10], rdc: [0, 2],
     fmaxGHz: [5, 110], nf: [1001, 1001], zTx: [10, 150], zRx: [10, 150], beta: [0, 14],
   };
