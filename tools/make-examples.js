@@ -148,7 +148,8 @@ example({
  * Source 2, 30 ps rise, after a 1000 ps ideal 50 Ω port line) digitized to tools/data/backplane-*-se.csv as one-way
  * time from the start of the channel. Both are drawn on one time scale, 3.30 ns one-way per 10 in, so the long channel
  * fills the 10 in canvas (the longest the page allows) and the short one takes 8 in. At Dk 3.35 that is 0.47 of the
- * original time. On the short channel the single-ended TDR matches half the differential TDR to about 1 Ω. */
+ * original time. The short profile is channel 2 of the plot set, the long one channel 7. Channel 2's single-ended TDR
+ * matches half the differential TDR of channel 1, a channel of the same build, to about 1 Ω. */
 const BP_PS_PER_IN = 330;
 const backplane = (file) => (t, len) => { const p = readProfile(file); t.set((x) => interp(p.t, p.z, x * BP_PS_PER_IN)); };
 example({
