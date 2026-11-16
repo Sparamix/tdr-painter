@@ -8,6 +8,7 @@
 const fs = require('fs');
 const path = require('path');
 const PJ = require('../src/project.js');
+const E = require('../src/engine.js');
 
 const NS = 500;
 const OUT = path.join(__dirname, '..', 'examples');
@@ -19,7 +20,7 @@ const L = (x, nH, extra) => ({ type: 'L', x, value: nH, count: 1, pitch: 0.15, l
 const R = (x, ohm, extra) => ({ type: 'R', x, value: ohm, count: 1, pitch: 0.15, locked: false, ...extra });
 const STUB = (x, mil, z, extra) => ({ type: 'stub', x, stubZ: z, stubLen: mil, end: 'open', count: 1, pitch: 0.15, locked: false, ...extra });
 
-function example({ slug, order, category, name, note, params = {}, paint, elements = [], view = null, isDefault = false, author = 'TDR Painter' }) {
+function example({ slug, order, category, name, note, params = {}, paint, peel = false, elements = [], view = null, isDefault = false, author = 'TDR Painter' }) {
   const P = PJ.normalizeLoss({ ...PJ.DEFAULTS, ...params });
   const prof = new Float64Array(NS).fill(P.z0);
   const cellX = (i) => (i + 0.5) / NS * P.lenIn;
@@ -42,6 +43,7 @@ function example({ slug, order, category, name, note, params = {}, paint, elemen
     },
   };
   if (paint) paint(t, P.lenIn);
+  if (peel) peelLoss(prof, elements, P);
   const obj = {
     format: PJ.FORMAT, formatVersion: PJ.FORMAT_VERSION, app: pkg.version, name, savedAt: '2026-11-01T00:00:00.000Z',
     params: P,
@@ -65,6 +67,31 @@ function interp(xs, ys, x) {
   if (x >= xs[xs.length - 1]) return ys[ys.length - 1];
   let k = 1; while (xs[k] < x) k++;
   return ys[k - 1] + (ys[k] - ys[k - 1]) * (x - xs[k - 1]) / (xs[k] - xs[k - 1]);
+}
+
+/** For a profile painted from a measured TDR: the measured trace already shows the channel's loss (the slow creep up,
+ * and with a lossy dielectric a slightly lower level), and the page adds its own on top. This takes the page's share
+ * back out, so the page's TDR follows the measured one and switching to Lossless shows the impedance underneath.
+ * The loss effect is the page's TDR with loss minus without, smoothed over ±wIn so sharp features are left alone;
+ * three passes, since the effect depends a little on the profile it is taken from. */
+function peelLoss(prof, elements, P, wIn = 0.3) {
+  const target = Float64Array.from(prof);
+  const tdrCells = (Q) => {
+    const prep = E.prepare(Q), s = E.solve(prep, E.buildCascade(prof, elements, Q));
+    const T = Q.lenIn * 0.0254 / prep.vRef, r = E.tdr(prep, s.s11r, s.s11i, 2.2 * T);
+    const z = Array.from(r.rho, (x) => Q.zTx * (1 + x) / (1 - x));
+    return Array.from({ length: NS }, (_, i) => interp(r.t, z, 2 * (i + 0.5) / NS * T));
+  };
+  const h = Math.max(1, Math.round(wIn / P.lenIn * NS));
+  for (let pass = 0; pass < 3; pass++) {
+    const lossy = tdrCells(P), ideal = tdrCells({ ...P, lossless: true, condLossless: true, dielLossless: true });
+    const d = lossy.map((v, i) => v - ideal[i]);
+    for (let i = 0; i < NS; i++) {
+      let sum = 0, n = 0;
+      for (let j = Math.max(0, i - h); j <= Math.min(NS - 1, i + h); j++) { sum += d[j]; n++; }
+      prof[i] = target[i] - sum / n;
+    }
+  }
 }
 
 for (const f of fs.readdirSync(OUT)) if (/^\d\d-.*\.json$/.test(f)) fs.unlinkSync(path.join(OUT, f));
@@ -146,24 +173,28 @@ example({
 });
 /* Backplane channels: card, connector, backplane, connector, card. Single-ended TDRs (one line of a differential pair,
  * Source 2, 30 ps rise, after a 1000 ps ideal 50 Ω port line) digitized to tools/data/backplane-*-se.csv as one-way
- * time from the start of the channel. Both are drawn on one time scale, 3.30 ns one-way per 10 in, so the long channel
- * fills the 10 in canvas (the longest the page allows) and the short one takes 8 in. At Dk 3.35 that is 0.47 of the
- * original time. The short profile is channel 2 of the plot set, the long one channel 7. Channel 2's single-ended TDR
- * matches half the differential TDR of channel 1, a channel of the same build, to about 1 Ω. */
-const BP_PS_PER_IN = 330;
-const backplane = (file) => (t, len) => { const p = readProfile(file); t.set((x) => interp(p.t, p.z, x * BP_PS_PER_IN)); };
+ * time from the start of the channel, and painted at their true delay for Dk 3.35 (155 ps/in): 2650 ps is 17.1 in and
+ * 3300 ps is 21.3 in. The short profile is channel 2 of the plot set, the long one channel 7. Channel 2's single-ended
+ * TDR matches half the differential TDR of channel 1, a channel of the same build, to about 1 Ω.
+ * Loss: tools/fit-backplane-loss.js fits Df and the skin-effect loss so the page's insertion loss follows the measured
+ * SDD21 of the same channel (tools/data/il_ch*_digitized.csv) up to where its resonances start: RMS 0.5 dB to 11 GHz
+ * on channel 2, 0.9 dB to 16 GHz on channel 7. DC resistance comes from the late TDR level: about 51.6 Ω on channel 7
+ * (1.5 Ω over 21.3 in), 49.5 Ω on channel 2 (taken as small). The measured TDR already shows that loss, so peel takes
+ * the page's share back out of the painted profile; the page's TDR then follows the measured one to 0.4 Ω RMS. */
+const BP_PS_PER_IN = 1e12 * 0.0254 * Math.sqrt(3.35) / 299792458;
+const backplane = (file) => (t) => { const p = readProfile(file); t.set((x) => interp(p.t, p.z, x * BP_PS_PER_IN)); };
 example({
   slug: 'backplane-short', order: 42, category: 'Realistic channels', name: 'Backplane: card, connector, backplane, connector, card',
-  note: 'A card, a connector, a backplane, a connector and a card, digitized from a single-ended TDR of one line of a differential pair. Time is compressed to about half to fit the canvas, on the same scale as the longer channel. The cards sit near 48 Ω and the backplane near 43.5 Ω; each connector dips, then peaks. Painting a TDR as the profile skips masking and the instrument’s edge, and the line’s own loss is added on top, so the TDR here is a little smoother and about 1 Ω higher.',
-  params: { lenIn: 8, condLoss: 0.1, rdc: 0.05 },
-  paint: backplane('backplane-short-se.csv'),
+  note: 'A card, a connector, a backplane, a connector and a card, painted at true delay from a single-ended TDR of one line of a differential pair. The cards sit near 48 Ω and the backplane near 43.5 Ω; each connector dips, then peaks. Df and skin-effect loss are fitted so the insertion loss follows the channel’s measured SDD21 to 11 GHz; above that the measured loss falls faster, with resonances this 1-D model does not reproduce. The measured TDR already includes the loss, so the painted profile has it taken out: tick Lossless transmission line to see it.',
+  params: { lenIn: 17.1, fmaxGHz: 25, Df: 0.026, condLoss: 0.12, rdc: 0.02 },
+  paint: backplane('backplane-short-se.csv'), peel: true,
   view: { zMin: 35, zMax: 55 },
 });
 example({
   slug: 'backplane-long', order: 43, category: 'Realistic channels', name: 'Backplane, longer: card, connector, backplane, connector, card',
-  note: 'The same build with a longer backplane section, on the same time scale: cards near 42 and 44 Ω, a backplane near 43 to 45 Ω, and connectors with a sharper dip and peak. At the far end the original TDR climbs to about 51.5 Ω, not 50: the series resistance of the whole channel adds up. Here the line’s own loss does the same (0.15 Ω/in DC, 0.1 dB/in skin effect), so the painted profile stops where the climb starts.',
-  params: { lenIn: 10, condLoss: 0.1, rdc: 0.15 },
-  paint: backplane('backplane-long-se.csv'),
+  note: 'A second channel, with a longer backplane section: cards near 42 and 44 Ω, a backplane near 43 to 45 Ω, and connectors with a sharper dip and peak, painted at true delay. Its measured loss is lower, so the fitted Df is about half the shorter channel’s; the fit holds to 16 GHz. At the far end the TDR climbs to about 51.5 Ω, not 50: the series resistance of the whole channel adds up. As in the shorter channel, the painted profile has the loss taken out; tick Lossless transmission line to see it.',
+  params: { lenIn: 21.3, fmaxGHz: 25, Df: 0.014, condLoss: 0.1, rdc: 0.07 },
+  paint: backplane('backplane-long-se.csv'), peel: true,
   view: { zMin: 35, zMax: 55 },
 });
 

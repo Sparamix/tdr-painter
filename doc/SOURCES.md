@@ -360,9 +360,13 @@ These are stated in the repository on other grounds, and say so where they appea
   No published value was found. Numbers 24 and 25 give GS and GSG figures for scale only.
 - **2 Ω as a poor probe contact:** an illustrative value. No published typical value was found.
 - **The two backplane examples:** digitized from single-ended TDR plots the author supplied (one line of a
-  differential pair, 30 ps rise; channels 2 and 7 of one plot set), stored in `tools/data/`, with time scaled to fit
-  the canvas. Channel 2's single-ended trace matches half the differential trace of channel 1, a channel of the same
-  build, to about 1 Ω; the two channels' insertion loss differs above about 8 GHz.
+  differential pair, 30 ps rise; channels 2 and 7 of one plot set), stored in `tools/data/`, and painted at true
+  delay for Dk 3.35. Channel 2's single-ended trace matches half the differential trace of channel 1, a channel of
+  the same build, to about 1 Ω; the two channels' insertion loss differs above about 8 GHz. Df and skin-effect loss
+  are fitted to the same channels' measured |SDD21|, digitized from a plot of the same set (`tools/data/il_ch*`,
+  `tools/fit-backplane-loss.js`): RMS error 0.5 dB to 11 GHz on channel 2 and 0.9 dB to 16 GHz on channel 7. The
+  measured TDR already shows the loss, so the page's share of it is taken back out of the painted profile, and the
+  page's TDR follows the measured one to about 0.4 Ω RMS.
 - **Derivations:** a one-port cannot tell signal-tip from ground-tip resistance, and the two ground tips count in
   parallel; a series R makes the line beyond it read R higher down to DC; a compensated pad behaves like a line of
   √(L/C); a span of another Dk appears len·√(Dk_span/Dk_line) long on a lossless line; the S21 and the peak of the

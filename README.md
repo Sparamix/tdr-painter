@@ -78,7 +78,7 @@ The Example menu groups 19 channels, each with a short note on what to look at a
 | Basics | clean line, impedance tolerance ripple, painted taper, lossy creep on a 10 in line |
 | Discontinuities | shunt C vs series L, via stub resonance, a pad compensated with series L, Rx pad capacitance |
 | TDR artifacts | resolution of two close pads, masking by an earlier mismatch, a ghost spike after a via stub |
-| Realistic channels | board launch with a via stub, a 5 in serpentine with corner capacitance, and two backplane channels (card, connector, backplane, connector, card) digitized from single-ended TDRs |
+| Realistic channels | board launch with a via stub, a 5 in serpentine with corner capacitance, and two backplane channels (card, connector, backplane, connector, card) painted at true delay from single-ended TDRs, with loss fitted to their measured insertion loss |
 | Probing | a GSG probe on a cal short and on a 42 Ω microstrip, each with a good landing, a bad signal contact and a lifted ground tip |
 
 Each example is a plain project file in [`examples/`](examples/), bundled into the page at build time. New ones are
