@@ -1591,11 +1591,12 @@ html.compact .card canvas { height: 160px; }
     // excursion labels
     if (R && !state.plateau) {
       ctx.save(); ctx.font = FONT_DATA_B; ctx.textAlign = 'center';
-      const lastPx = { '1': -1e9, '-1': -1e9 }; let shown = 0;
+      // labels above the trace (peaks) and below it (dips) each keep 8 px clear of the last one on their side
+      const lastRight = { '1': -1e9, '-1': -1e9 }; let shown = 0;
       for (const ex of R.ex) {
         if (shown >= 10) break;
         const xc = cellX(Math.round((ex.i0 + ex.i1 - 1) / 2));
-        const cx = F.X(xc); if (cx - lastPx[ex.sign] < 70) continue;
+        const cx = F.X(xc);
         let txt;
         // one lumped L or C stops being a good model of a long or large excursion, so those get their impedance instead
         const small = ex.peak > 0.5 * P.z0 && ex.peak < 2 * P.z0;
@@ -1604,11 +1605,13 @@ html.compact .card canvas { height: 160px; }
           if (v < 0.5 * 10 ** -dp) continue; // would read as 0.00 nH or 0.000 pF
           txt = '≈' + v.toFixed(dp) + (ex.sign > 0 ? ' nH' : ' pF');
         } else txt = fmtZ(ex.avgZ) + ' · ' + smallTxt((ex.i1 - ex.i0) / NS * L);
+        const tw = ctx.measureText(txt).width, tx = Math.max(F.x0 + tw / 2, Math.min(F.x1 - tw / 2, cx));
+        if (tx - tw / 2 < lastRight[ex.sign] + 8) continue;
         const yp = F.Y(ex.peak);
         const y = ex.sign > 0 ? Math.max(F.y0 + 12, yp - 8) : Math.min(F.y1 - 4, yp + 18);
         ctx.fillStyle = TK.ink; ctx.textBaseline = 'alphabetic';
-        ctx.fillText(txt, Math.max(F.x0 + 30, Math.min(F.x1 - 30, cx)), y);
-        lastPx[ex.sign] = cx; shown++;
+        ctx.fillText(txt, tx, y);
+        lastRight[ex.sign] = tx + tw / 2; shown++;
       }
       ctx.restore();
     }
