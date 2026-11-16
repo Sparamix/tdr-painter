@@ -1594,8 +1594,11 @@ html.compact .card canvas { height: 160px; }
         let txt;
         // one lumped L or C stops being a good model of a long or large excursion, so those get their impedance instead
         const small = ex.peak > 0.5 * P.z0 && ex.peak < 2 * P.z0;
-        if (ex.delay < 30e-12 && small) txt = ex.sign > 0 ? '≈' + (ex.L * 1e9).toFixed(2) + ' nH' : '≈' + (ex.C * 1e12).toFixed(3) + ' pF';
-        else txt = fmtZ(ex.avgZ) + ' · ' + smallTxt((ex.i1 - ex.i0) / NS * L);
+        if (ex.delay < 30e-12 && small) {
+          const v = ex.sign > 0 ? ex.L * 1e9 : ex.C * 1e12, dp = ex.sign > 0 ? 2 : 3;
+          if (v < 0.5 * 10 ** -dp) continue; // would read as 0.00 nH or 0.000 pF
+          txt = '≈' + v.toFixed(dp) + (ex.sign > 0 ? ' nH' : ' pF');
+        } else txt = fmtZ(ex.avgZ) + ' · ' + smallTxt((ex.i1 - ex.i0) / NS * L);
         const yp = F.Y(ex.peak);
         const y = ex.sign > 0 ? Math.max(F.y0 + 12, yp - 8) : Math.min(F.y1 - 4, yp + 18);
         ctx.fillStyle = TK.ink; ctx.textBaseline = 'alphabetic';
