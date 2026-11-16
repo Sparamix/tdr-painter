@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.8.14 (2026-11-16)
+
+- **Two backplane examples** under Realistic channels: card, connector, backplane, connector, card, with a short and a longer backplane section. The profiles are digitized from single-ended TDRs (one line of a differential pair) and drawn on one time scale, compressed to fit the 10 in canvas. The cards and backplane sit at different impedances, each connector dips and then peaks, and on the longer channel the series resistance makes the far end read about 51.5 Ω.
+- Area labels that would read 0.00 nH or 0.000 pF are no longer drawn.
+
 ## 0.8.13 (2026-11-16)
 
 - Wording: "the TDR an instrument would show", not "a scope", in the TDR legend and the README. A TDR comes from a VNA as often as from a sampling oscilloscope.
