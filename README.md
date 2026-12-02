@@ -67,8 +67,8 @@ If something looks wrong or could teach better, please
 - **Compare** with Data → Memory, as on a VNA: the stored curves stay on every plot while you edit.
 - **Tune** the line, the dielectric (MEGTRON 6, 7, 8 or an FR-4 at their data-sheet points, or your own Dk and Df),
   conductor loss, port impedances, sweep range and the TDR window.
-- **Save** a project as a `.tdrp` file, export it as readable JSON, or copy the S-parameters as Touchstone. See
-  [doc/FILE_FORMAT.md](doc/FILE_FORMAT.md).
+- **Save** a project as a `.tdrp` file or as readable JSON (see [doc/FILE_FORMAT.md](doc/FILE_FORMAT.md)), and take
+  the S-parameters as a Touchstone `.s2p` file or as text for the clipboard.
 - **Set up** imperial or metric units, light or dark, a compact layout, and three experimental options: impedances
   from 1 mΩ to 1 MΩ, lengths from 1 mm to 1000 mm, and 250, 500 or 1000 cells along the line.
 

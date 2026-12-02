@@ -189,6 +189,45 @@ async def main():
         check("out-of-range values are clamped", clamped == {"Dk": 6, "len": 0.25, "zTx": 50, "el": [["C", 0.25, 1, 30]]}, clamped)
         tmp.unlink()
 
+        # ---- Touchstone export: a .s2p file and the same text for the clipboard ----
+        await pg.select_option("#preset", label="Board launch + via stub")
+        await pg.wait_for_timeout(150)
+        labels = [(await b.inner_text()).strip() for b in await pg.locator('[data-panel="export"] .inline button').all()]
+        check("Export has a file button and a copy button, each with an icon", labels == ["*.S2P file", "S2P text"]
+              and await pg.locator('#saveS2p svg, #copyS2p svg').count() == 2, labels)
+
+        async def save_s2p():
+            async with pg.expect_download() as dl_info:
+                await pg.click("#saveS2p")
+            dl = await dl_info.value
+            return dl.suggested_filename, pathlib.Path(await dl.path()).read_text()
+        rows = lambda text: [l for l in text.splitlines() if l[:1] not in ("!", "#", "[", "")]
+
+        name, v1 = await save_s2p()
+        check("equal ports: <name>.s2p, Touchstone 1 with the reference on the option line",
+              name == "Board launch + via stub.s2p" and "# GHz S RI R 50" in v1.splitlines() and not any(l.startswith("[") for l in v1.splitlines())
+              and len(rows(v1)) == 1001 and all(len(r.split()) == 9 for r in rows(v1)), name)
+        check("the status line names the saved file", "Board launch + via stub.s2p" in await pg.inner_text("#s2pMsg"), await pg.inner_text("#s2pMsg"))
+
+        await pg.fill("#p_zRxN", "85"); await pg.press("#p_zRxN", "Enter")
+        await pg.fill("#projName", "Via study / rev:A")
+        await pg.wait_for_timeout(200)
+        name, v2 = await save_s2p()
+        head = [l for l in v2.splitlines() if l[:1] in ("#", "[")]
+        check("unequal ports: Touchstone 2.0 with one [Reference] impedance per port",
+              name == "Via study rev A.s2p" and head == ["[Version] 2.0", "# GHz S RI R 50", "[Number of Ports] 2", "[Two-Port Data Order] 21_12",
+                                                        "[Reference] 50 85", "[Number of Frequencies] 1001", "[Network Data]", "[End]"]
+              and len(rows(v2)) == 1001 and v2.rstrip().endswith("[End]"), head)
+
+        # the copy button hands over the same text; without a clipboard it shows the text to copy by hand
+        await pg.evaluate("Object.defineProperty(navigator, 'clipboard', { value: { writeText: async (t) => { window.__clip = t; } }, configurable: true })")
+        await pg.click("#copyS2p"); await pg.wait_for_timeout(100)
+        check("S2P text copies what the file holds", await pg.evaluate("window.__clip") == v2 and "1001 points" in await pg.inner_text("#s2pMsg"))
+        await pg.evaluate("Object.defineProperty(navigator, 'clipboard', { value: undefined, configurable: true })")
+        await pg.click("#copyS2p"); await pg.wait_for_timeout(100)
+        check("without a clipboard the text is shown to copy by hand", await pg.is_visible("#s2pbox") and await pg.input_value("#s2pbox") == v2)
+        await pg.select_option("#preset", label="Board launch + via stub")
+
         # ---- side-panel order ----
         first = await pg.evaluate("document.querySelector('#rail .group').dataset.panel")
         check("the first panel's up arrow is disabled", first == "range" and await pg.is_disabled('[data-move="range"][data-dir="-1"]'))
@@ -524,10 +563,18 @@ async def claude_host():
                 await pg.wait_for_timeout(150)
                 last = await pg.evaluate("(() => { const s = window.__saves[window.__saves.length - 1]; return [s.filename, JSON.parse(s.data).format]; })()")
                 check("claude.ai: Export JSON goes to the platform dialog", last == ["In claude.json", "tdr-painter-project"], last)
+                await pg.click("#saveS2p")
+                await pg.wait_for_timeout(150)
+                last = await pg.evaluate("(() => { const s = window.__saves[window.__saves.length - 1]; return [s.filename, String(s.data).slice(0, 13)]; })()")
+                check("claude.ai: the Touchstone file goes to the platform dialog as .s2p.txt", last == ["In claude.s2p.txt", "! TDR Painter"], last)
             else:
                 shown = await pg.is_visible("#projFallback")
                 text = await pg.input_value("#projFallbackText")
                 check("claude.ai without downloads: copyable fallback", shown and json.loads(text)["name"] == "In claude")
+                await pg.click("#saveS2p")
+                await pg.wait_for_timeout(150)
+                check("claude.ai without downloads: the Touchstone text is shown to copy",
+                      await pg.is_visible("#s2pbox") and (await pg.input_value("#s2pbox")).startswith("! TDR Painter"))
             await pg.close()
         page_file.unlink()
         await browser.close()
