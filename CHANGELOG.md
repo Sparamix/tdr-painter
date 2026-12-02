@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.8.17 (2026-12-01)
+
+- **"Stub Z₀ impedance"** replaces "Stub impedance" as the label. It is the characteristic impedance of the stub's own transmission line, not what the stub presents to the main line, and a tooltip on the label says so.
+- **The hint beside a selected element is one fact per line**, with the recalculated value in bold, where it was a sentence or two. For an open stub: "λ/4 notch in S21 near v/(4ℓ) = 26.9 GHz" and "TDR dip of stub's capacitance ℓ/(vZ) = 207 fF". Shunt C, series L, series R, the shorted stub, the attenuator and the copies' stopband line follow the same pattern.
+- **The stub's own 3 dB point** joins its hint, marked ≈: where one stub across a lossless line, matched to Line Z₀ on both sides, takes 3 dB out of S21. The page's line has loss and other elements may sit at the stub, so the page's own figure differs; the line's tooltip gives the condition.
+- With **Allow extra low and high impedances** on, a stray star and `">` no longer show beside the Tx, Rx, series R and stub number boxes.
+- The backplane examples are described as an approximate representation of a backplane channel with its discontinuities, and the curves they are painted from are called reference curves where they were called measured.
+
 ## 0.8.16 (2026-12-01)
 
 - **The browser tab shows the TDR Painter icon.** The page has carried a favicon since v0.8.2, but browsers could not read it: the `#` of its colours was left unescaped in the icon's `data:` URI, and a `#` there cuts the image off. The icon is now `src/favicon.svg`, embedded as base64, and the tests check that a browser can decode it.
