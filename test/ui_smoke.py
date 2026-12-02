@@ -307,19 +307,28 @@ async def main():
         await pg.select_option("#preset", label="Board launch + via stub")
         await pg.wait_for_timeout(200)
         s500 = await st(mid)
-        check("the default is 500 cells", await st(cells) == [500, "500", True])
+        note = "document.querySelector('#cellNote').innerText"
+        check("the default is 500 cells, and the Transmission line panel says so", await st(cells) == [500, "500", True] and await st(note) == "500 cells × 4 mil", await st(note))
         await pg.click("#gear"); await pg.click("[data-cells='1000']"); await pg.keyboard.press("Escape")
         await pg.wait_for_timeout(200)
         check("High: 1000 cells, each cell split, the same S-parameters", await st(cells) == [1000, "1000", False] and await st(mid) == s500
               and "Cell 2 mil" in await pg.inner_text("#tread"), [await st(cells), s500, await st(mid)])
+        check("the panel shows the count and the cell length, and nothing is printed at the top",
+              await st(note) == "1000 cells × 2 mil" and "cells" not in await pg.inner_text("#projStatus"), [await st(note), await pg.inner_text("#projStatus")])
+        await pg.fill("#p_lenInN", "5"); await pg.press("#p_lenInN", "Enter")
+        check("the cell length follows the line length", await st(note) == "1000 cells × 5 mil", await st(note))
+        await pg.click("#gear"); await pg.click("[data-units=metric]"); await pg.keyboard.press("Escape")
+        check("and the units", await st(note) == "1000 cells × 0.127 mm", await st(note))
+        await pg.click("#gear"); await pg.click("[data-units=imperial]"); await pg.keyboard.press("Escape")
+        await pg.fill("#p_lenInN", "2"); await pg.press("#p_lenInN", "Enter")
+        await pg.wait_for_timeout(200)
         async with pg.expect_download() as dl_info:
             await pg.click("#projJson")
         hi_doc = json.loads(pathlib.Path(await (await dl_info.value).path()).read_text())
         check("a High project saves 1000 cells", hi_doc["profile"]["cells"] == 1000 and sum(r[1] for r in hi_doc["profile"]["runs"]) == 1000)
         await pg.click("#gear"); await pg.click("[data-cells='250']"); await pg.keyboard.press("Escape")
         await pg.wait_for_timeout(200)
-        check("Lite: 250 cells, merged, and it says Undo restores them", await st(cells) == [250, "250", False]
-              and "Undo restores" in await pg.inner_text("#projStatus") and len(errors) == 0, [await st(cells), errors[:2]])
+        check("Lite: 250 cells, merged", await st(cells) == [250, "250", False] and await st(note) == "250 cells × 8 mil" and len(errors) == 0, [await st(cells), await st(note), errors[:2]])
         await pg.click("[data-tool=draw]")
         await pg.mouse.move(cv["x"] + cv["width"] * 0.5, cv["y"] + cv["height"] * 0.3); await pg.mouse.down()
         await pg.mouse.move(cv["x"] + cv["width"] * 0.55, cv["y"] + cv["height"] * 0.3, steps=4); await pg.mouse.up()
