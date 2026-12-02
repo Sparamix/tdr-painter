@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.8.16 (2026-12-01)
+
+- **The browser tab shows the TDR Painter icon.** The page has carried a favicon since v0.8.2, but browsers could not read it: the `#` of its colours was left unescaped in the icon's `data:` URI, and a `#` there cuts the image off. The icon is now `src/favicon.svg`, embedded as base64, and the tests check that a browser can decode it.
+
 ## 0.8.15 (2026-11-16)
 
 - **Backplane examples at true delay, with measured loss.** Their insertion loss was too low for the channel they show: the time axis was compressed to fit 10 in, and the loss was kept small. Both now run at their real length (17.1 in and 21.3 in at Dk 3.35, f_max 25 GHz), with Df and skin-effect loss fitted so S21 follows each channel's measured |SDD21|: within 0.5 dB RMS to 11 GHz on the shorter channel, 0.9 dB to 16 GHz on the longer. Above that the measured loss falls faster, with resonances this 1-D model does not reproduce. The measured TDR already includes the loss, so the painted profile has it taken out, and the page's TDR follows the measured one to about 0.4 Ω RMS; tick Lossless transmission line to see the impedance underneath. The fit is `tools/fit-backplane-loss.js`.
