@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 300 300">
+<!-- TDR Painter favicon: doc/icon.svg with heavier strokes for small sizes, and a light frame where the browser is dark. GPL-3.0-or-later -->
+<style>.f{stroke:#000046;fill:#000046}.b{stroke:#000046;fill:#fff}@media (prefers-color-scheme:dark){.f{stroke:#C9D6FF;fill:#C9D6FF}.b{stroke:#C9D6FF}}</style>
+<line class="f" x1="22" y1="100" x2="52" y2="100" stroke-width="10"/><circle class="f" cx="22" cy="100" r="12"/>
+<line class="f" x1="248" y1="100" x2="278" y2="100" stroke-width="10"/><circle class="f" cx="278" cy="100" r="12"/>
+<line class="f" x1="22" y1="200" x2="52" y2="200" stroke-width="10"/><circle class="f" cx="22" cy="200" r="12"/>
+<line class="f" x1="248" y1="200" x2="278" y2="200" stroke-width="10"/><circle class="f" cx="278" cy="200" r="12"/>
+<rect class="b" x="52" y="52" width="196" height="196" stroke-width="10"/>
+<path d="M 60 158 L 92 158 C 104 158, 106 196, 120 196 C 134 196, 134 158, 146 158 L 150 158 C 160 158, 162 104, 176 104 C 190 104, 190 158, 202 158 L 240 158" fill="none" stroke="#AACCFF" stroke-width="34" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M 60 158 L 92 158 C 104 158, 106 196, 120 196 C 134 196, 134 158, 146 158 L 150 158 C 160 158, 162 104, 176 104 C 190 104, 190 158, 202 158 L 240 158" fill="none" stroke="#000046" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>

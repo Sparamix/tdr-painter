@@ -191,6 +191,7 @@ npm run validate                 # optional: the validation suite and report (pi
 | `src/project.js` | Project format: defaults, limits and the validating parser, shared with the tests |
 | `src/tdrp.js` | `.tdrp` container: ZIP writer and reader with CRC-32 checks, per APPNOTE.TXT [27] |
 | `src/page.html` | UI; the `/*…*/` placeholders are replaced by the modules and examples at build time |
+| `src/favicon.svg` | Browser-tab icon, embedded in `dist/index.html` as a base64 `data:` URI |
 | `build.js` | Produces the two single-file builds in `dist/` |
 | `examples/`, `tools/make-examples.js` | Built-in example projects and the script that generates them |
 | `fonts/` | Self-hosted Archivo, Instrument Sans and JetBrains Mono, with their licenses |
@@ -274,7 +275,7 @@ verification protocol before it ships:
 5. **Outside data**: a VNA measurement and an ANSYS Circuit simulation published with scikit-rf are compared as well
    (informational).
 
-6. **Automated tests**: 151 unit, container, example and privacy checks run on every push; every built-in example
+6. **Automated tests**: 157 unit, container, example and privacy checks run on every push; every built-in example
    must open cleanly and simulate as passive; a browser smoke test exercises the UI and confirms that the page makes
    no network requests.
 

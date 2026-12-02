@@ -39,6 +39,14 @@ async def main():
         st = lambda js: pg.evaluate(js)
         cv = await pg.locator("#tdr").bounding_box()
 
+        # the favicon must be an image the browser can decode (a raw '#' in its data: URI once cut the SVG short)
+        fav = await st("""(async () => {
+          const l = document.querySelector('link[rel="icon"]'); if (!l) return 'no link';
+          const im = document.createElement('img'); im.src = l.href;
+          try { await im.decode(); return im.naturalWidth > 0 ? 'ok' : 'empty'; } catch (e) { return 'cannot decode'; }
+        })()""")
+        check("favicon decodes in the browser", fav == "ok", fav)
+
         async def chip_center(eid):
             # chips are laid out on the next animation frame, so wait for this one to be drawn
             await pg.wait_for_function("id => (__tdrState.chips || []).some(c => c.id === id)", arg=eid, timeout=2000)
