@@ -5,6 +5,7 @@ Changes wait under "Unreleased" until a release gives them a version number.
 ## Unreleased
 
 - **Export: a Touchstone file.** The Export panel has a new "*.S2P file" button next to the copy button, now labelled "S2P text"; both carry an icon. The file is named after the project and holds exactly the text the copy button gives.
+- The Export note says what `[Reference]` is. It read like a placeholder left in the text; it is the Touchstone 2.0 keyword that holds one reference impedance per port, written only when Tx and Rx differ. With equal ports the file is version 1 and the reference is on its `#` line.
 - **A shorter README**, about half as long, with a "Run it" section: open the page online, or take the page as one file from a release. The detail moved, word for word, into `doc/`: [How it works](doc/HOW_IT_WORKS.md) with every equation and all references, [Privacy](doc/PRIVACY.md) and [Develop](doc/DEVELOP.md).
 - The README's AI disclosure is shorter: five points where there were eight, and it now names both Claude models that worked on the code.
 - **Releases on GitHub.** Pushing a version tag now publishes a GitHub Release by itself: this file's section for that version as the notes, and the page attached as one file, `tdr-painter-X.Y.Z.html`. Not every commit is a release any more: see [Versions and releases](doc/DEVELOP.md#versions-and-releases).

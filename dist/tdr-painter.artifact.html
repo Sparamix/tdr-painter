@@ -223,6 +223,7 @@ details.notes { background: var(--panel); border: 1px solid var(--line); border-
 details.notes summary { cursor: pointer; font-family: var(--font-display); font-stretch: 105%; font-weight: 700; font-size: 14px; }
 details.notes ul { margin: 10px 0 2px; padding-left: 18px; display: flex; flex-direction: column; gap: 6px; color: var(--fg-2); font-size: 13px; }
 details.notes code { font-family: var(--font-data); font-size: 12px; }
+.group .note code { font-family: var(--font-data); font-size: 11px; color: var(--fg-2); }
 .toast { font-size: 12.5px; color: var(--fg-2); min-height: 18px; }
 #s2pbox { width: 100%; height: 120px; font-family: var(--font-data); font-size: 11px; background: var(--panel-2); color: var(--fg); border: 1px solid var(--line); border-radius: 8px; }
 .gear { display: inline-grid; place-items: center; width: 34px; padding: 0; position: relative; }
@@ -2352,7 +2353,7 @@ html.compact .card canvas { height: 160px; }
         `<button id="rxLine" class="ghost" title="Rx = the line impedance">Line Z₀</button></div>`;
       parts[g.key] = html + '</div>';
     });
-    parts.export = `<div class="group" data-panel="export">${head('export', 'Export')}<p class="note">Touchstone of the current S-parameters (RI). Unequal port impedances write version 2.0 with a [Reference] line.</p>` +
+    parts.export = `<div class="group" data-panel="export">${head('export', 'Export')}<p class="note">Touchstone of the S-parameters shown (RI).<br>Tx = Rx: version 1, the reference on the <code>#</code> line.<br>Tx ≠ Rx: version 2.0, both on a <code>[Reference]</code> line.</p>` +
       `<div class="inline"><button id="saveS2p" class="withicon" title="Save the S-parameters as a Touchstone .s2p file on your computer">${ICON.save}*.S2P file</button>` +
       `<button id="copyS2p" class="withicon" title="Copy the same Touchstone text to the clipboard">${ICON.clone}S2P text</button><span class="toast" id="s2pMsg" role="status" aria-live="polite"></span></div><textarea id="s2pbox" hidden readonly aria-label="Touchstone text"></textarea></div>`;
 
