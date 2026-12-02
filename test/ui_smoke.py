@@ -246,6 +246,32 @@ async def main():
         await pg.click("#unpin")
         check("Clear memory discards them", await st("__tdrState.ref") is None and await pg.is_disabled("#memShow"))
 
+        # ---- Shift + scroll over the plot sizes the brush ----
+        brush = "[__tdrState.brushMil, +document.querySelector('#brush').value]"
+        await pg.click("[data-tool=push]")
+        await pg.mouse.move(cv["x"] + cv["width"] / 2, cv["y"] + cv["height"] / 2)
+        b0 = (await st(brush))[0]
+        await pg.mouse.wheel(0, -100)
+        check("scroll without Shift leaves the brush alone", await st(brush) == [b0, b0])
+        await pg.keyboard.down("Shift")
+        await pg.mouse.wheel(0, -100)
+        up = await st(brush)
+        check("Shift + scroll up grows the brush, and the slider follows", up[0] > b0 and up[0] == up[1], [b0, up])
+        await pg.mouse.wheel(0, 100); await pg.mouse.wheel(0, 100)
+        dn = await st(brush)
+        check("Shift + scroll down shrinks it", dn[0] < b0 and dn[0] == dn[1], [b0, dn])
+        for _ in range(60): await pg.mouse.wheel(0, 100)
+        lo = await st(brush)
+        for _ in range(60): await pg.mouse.wheel(0, -100)
+        hi = await st(brush)
+        check("the brush stays within the slider's range", lo == [5, 5] and hi == [400, 400], [lo, hi])
+        await pg.click("[data-tool=draw]")
+        await pg.mouse.move(cv["x"] + cv["width"] / 2, cv["y"] + cv["height"] / 2)
+        await pg.mouse.wheel(0, 100)
+        check("with Draw, which has no brush size, Shift + scroll does nothing", await st(brush) == hi)
+        await pg.keyboard.up("Shift")
+        await pg.evaluate("(() => { const b = document.querySelector('#brush'); b.value = 60; b.dispatchEvent(new Event('input', { bubbles: true })); })()")
+
         # ---- metric display units ----
         await pg.select_option("#preset", label="Board launch + via stub")
         await pg.click("#gear")

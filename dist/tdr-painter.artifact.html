@@ -2135,7 +2135,7 @@ html.compact .card canvas { height: 160px; }
     const sized = SIZED.includes(state.tool);
     $('#brush').disabled = !sized;
     $('#brush').title = state.tool === 'plateau' ? 'Plateau spans what you drag; brush size only sets how soft its edges are (each edge ramp is half the brush size)'
-      : sized ? '' : 'Draw paints one cell at a time; brush size applies to Push / pull, Plateau edges, Smooth and Erase';
+      : sized ? 'Shift + scroll over the plot changes it too' : 'Draw paints one cell at a time; brush size applies to Push / pull, Plateau edges, Smooth and Erase';
   }
   document.querySelectorAll('#tools button').forEach(b => b.addEventListener('click', () => {
     state.tool = b.dataset.tool;
@@ -2145,6 +2145,23 @@ html.compact .card canvas { height: 160px; }
   syncBrush();
   const syncBrushOut = () => { $('#brushOut').textContent = smallTxt(state.brushMil / 1000); };
   $('#brush').addEventListener('input', (ev) => { state.brushMil = +ev.target.value; syncBrushOut(); });
+  // Shift + scroll over the plot sizes the brush: up grows it, down shrinks it, about 15 % a notch on the slider's steps.
+  // With Shift held some browsers report the wheel on the x axis. A wheel notch is one step; a trackpad's small
+  // deltas add up to one. Without Shift, or with Draw (which has no brush size), the page scrolls as usual.
+  let wheelAcc = 0;
+  tdrCv.addEventListener('wheel', (ev) => {
+    if (!ev.shiftKey || !SIZED.includes(state.tool)) return;
+    const px = (ev.deltaY || ev.deltaX) * (ev.deltaMode === 1 ? 30 : ev.deltaMode === 2 ? 300 : 1);
+    if (!px) return;
+    ev.preventDefault();
+    wheelAcc = Math.abs(px) >= 50 ? px : wheelAcc + px;
+    if (Math.abs(wheelAcc) < 50) return;
+    const up = wheelAcc < 0; wheelAcc = 0;
+    const br = $('#brush'), st = +br.step, by = Math.max(st, Math.round(state.brushMil * 0.15 / st) * st);
+    const v = Math.max(+br.min, Math.min(+br.max, state.brushMil + (up ? by : -by)));
+    if (v === state.brushMil) return;
+    state.brushMil = v; br.value = v; syncBrushOut(); schedule(true);
+  }, { passive: false });
   $('#undo').addEventListener('click', undo);
   $('#resetProf').addEventListener('click', () => { pushUndo(); state.prof.fill(state.P.z0); schedule(); });
   document.addEventListener('keydown', (ev) => { if ((ev.ctrlKey || ev.metaKey) && ev.key === 'z' && !/INPUT|SELECT|TEXTAREA/.test(document.activeElement.tagName)) { ev.preventDefault(); undo(); } });
