@@ -246,6 +246,27 @@ async def main():
         await pg.click("#unpin")
         check("Clear memory discards them", await st("__tdrState.ref") is None and await pg.is_disabled("#memShow"))
 
+        # ---- material list in the Dielectric panel ----
+        mat = "[document.querySelector('#matSel').value, __tdrState.P.Dk, __tdrState.P.Df, __tdrState.P.frefGHz, document.querySelector('#matNote').textContent]"
+        await pg.select_option("#preset", label="Clean 50 Ω line")
+        m = await st(mat)
+        check("the default dielectric shows as MEGTRON 6, with its data sheet in the note", m[:4] == ["meg6", 3.35, 0.004, 12] and "17061630" in m[4], m)
+        await pg.select_option("#matSel", "meg8")
+        m = await st(mat)
+        check("picking MEGTRON 8 loads its Dk, Df and f_ref", m[:4] == ["meg8", 3.08, 0.0012, 14] and "22071526" in m[4]
+              and await pg.input_value("#p_DfN") == "0.0012" and await pg.input_value("#p_frefGHzN") == "14", m)
+        await pg.select_option("#matSel", "fr4")
+        m = await st(mat)
+        check("picking FR-4 loads Isola 370HR at 10 GHz", m[:4] == ["fr4", 3.92, 0.025, 10] and "370HR" in m[4], m)
+        await pg.fill("#p_DkN", "4.1"); await pg.press("#p_DkN", "Enter")
+        m = await st(mat)
+        check("changing a value by hand shows Custom values", m[0] == "custom" and m[1] == 4.1, m)
+        await pg.select_option("#matSel", "meg7")
+        await pg.click("#undo")
+        m = await st(mat)
+        check("Undo takes a material pick back", m[0] == "custom" and m[1:4] == [4.1, 0.025, 10], m)
+        await pg.select_option("#matSel", "meg6")
+
         # ---- Shift + scroll over the plot sizes the brush ----
         brush = "[__tdrState.brushMil, +document.querySelector('#brush').value]"
         await pg.click("[data-tool=push]")

@@ -198,6 +198,7 @@ button.nudge { animation: nudge 0.22s ease-in-out 2; }
 .pair { display: grid; grid-template-columns: 1fr auto; gap: 2px 8px; align-items: center; }
 .pair label { font-size: 12.5px; color: var(--fg-2); grid-column: 1 / -1; }
 .pair input[type=range] { width: 100%; }
+.pair select { grid-column: 1 / -1; width: 100%; }
 .pair .num { display: flex; align-items: center; gap: 4px; }
 .pair .unit { font-size: 12px; color: var(--fg-3); min-width: 22px; }
 .empty-ed { color: var(--fg-3); font-size: 13px; }
@@ -2208,12 +2209,32 @@ html.compact .card canvas { height: 160px; }
   $('#unpin').addEventListener('click', () => { state.ref = null; state.memShow = true; syncMem(); schedule(true); });
 
   /* ---------- setup rail ---------- */
+  // Dielectric presets: the typical Dk and Df each data sheet gives, at the frequency it gives them (doc/SOURCES.md,
+  // numbers 8 and 44 to 46). Picking one sets Dk, Df and f_ref and leaves the corners f₁ and f₂ alone.
+  const MATERIALS = [
+    { key: 'meg6', name: 'MEGTRON 6, R-5775(N)', Dk: 3.35, Df: 0.004, frefGHz: 12,
+      note: 'MEGTRON 6 R-5775(N): Dk 3.35, Df 0.004 at 12 GHz (Panasonic data sheet No. 17061630, 2017; 0.75 mm core, disk-resonator method). The 2022 sheet gives 3.34 and 0.0037 at 13 GHz.' },
+    { key: 'meg7', name: 'MEGTRON 7, R-5785(N)', Dk: 3.35, Df: 0.002, frefGHz: 12,
+      note: 'MEGTRON 7 R-5785(N): Dk 3.35, Df 0.002 at 12 GHz (Panasonic data sheet No. 19071228, 2019; 0.75 mm core, disk-resonator method).' },
+    { key: 'meg8', name: 'MEGTRON 8, R-5795(U)', Dk: 3.08, Df: 0.0012, frefGHz: 14,
+      note: 'MEGTRON 8 R-5795(U): Dk 3.08, Df 0.0012 at 14 GHz (Panasonic data sheet No. 22071526, 2022; 0.75 mm sample, disk-resonator method). On low-Dk glass, R-5795(N), the sheet gives 3.13 and 0.0016.' },
+    { key: 'fr4', name: 'FR-4, Isola 370HR', Dk: 3.92, Df: 0.025, frefGHz: 10,
+      note: 'FR-4 is a grade, not one material. This is Isola 370HR, a 180 °C Tg FR-4: Dk 3.92, Df 0.025 at 10 GHz (Isola data sheet, updated April 15, 2021). The sheet’s Df falls to 0.016 at 1 GHz; this model keeps it near 0.024.' },
+  ];
+  const CUSTOM_NOTE = 'Your own values. Pick a material to load the Dk, Df and f_ref of its data sheet.';
+  const materialOf = (P) => MATERIALS.find((m) => Math.abs(P.Dk - m.Dk) < 1e-9 && Math.abs(P.Df - m.Df) < 1e-9 && Math.abs(P.frefGHz - m.frefGHz) < 1e-9);
+  function syncMaterial() {
+    const m = materialOf(state.P), selM = $('#matSel');
+    if (!selM) return;
+    selM.value = m ? m.key : 'custom';
+    $('#matNote').textContent = m ? m.note : CUSTOM_NOTE;
+  }
   const GROUPS = [
     { key: 'line', title: 'Transmission line', master: true, items: [
       { k: 'lenIn', label: 'Length', unit: 'in', min: 0.25, max: 25, step: 0.05, m: { unit: 'mm', f: 25.4, step: 0.5 } },
       { k: 'z0', label: 'Line Z₀', tip: 'The impedance Reset profile and Erase paint back to, and the line the loss settings describe', unit: 'Ω', min: 20, max: 120, step: 0.5 },
     ] },
-    { key: 'diel', title: 'Dielectric, Djordjevic-Sarkar', loss: { k: 'dielLossless', label: 'Lossless dielectric (Df = 0)' }, note: 'Defaults: MEGTRON 6 R-5775(N) laminate, Dk 3.35 and Df 0.004 at 12 GHz (Panasonic data sheet No. 17061630, 2017; 0.75 mm core, disk-resonator method). The 2022 sheet gives 3.34 and 0.0037 at 13 GHz.', items: [
+    { key: 'diel', title: 'Dielectric, Djordjevic-Sarkar', loss: { k: 'dielLossless', label: 'Lossless dielectric (Df = 0)' }, items: [
       { k: 'Dk', label: 'Dk at f_ref', unit: '', min: 1, max: 6, step: 0.01 },
       { k: 'Df', label: 'Df at f_ref', unit: '', min: 0, max: 0.03, step: 0.0005 },
       { k: 'frefGHz', label: 'f_ref', unit: 'GHz', min: 0.1, max: 60, step: 0.1 },
@@ -2256,7 +2277,11 @@ html.compact .card canvas { height: 160px; }
       `<p class="note">On a log axis equal ratios get equal space, so a 30 mΩ contact and a 0.5 Ω one sit a decade apart. Paint tools then work in ratios.</p></div>`;
     GROUPS.forEach((g, gi) => {
       let html = `<div class="group" id="grp_${gi}" data-panel="${g.key}">${head(g.key, g.title)}`;
+      if (g.key === 'diel') html += `<div class="pair"><label for="matSel">Material</label>` +
+        `<select id="matSel" title="Loads the typical Dk and Df of the material’s data sheet, at the frequency the sheet gives them">` +
+        MATERIALS.map((m) => `<option value="${m.key}">${m.name}</option>`).join('') + `<option value="custom" disabled>Custom values</option></select></div>`;
       if (g.loss) html += `<label class="check"><input type="checkbox" id="p_${g.loss.k}"> ${g.loss.label}</label>`;
+      if (g.key === 'diel') html += `<p class="note" id="matNote"></p>`;
       if (g.note) html += `<p class="note">${g.note}${g.title === 'Ports' && wide ? '<br><span class="exp">* Experimental range: 1 mΩ to 1 MΩ.</span>' : ''}</p>`;
       g.items.forEach(it => {
         const um = metric() && it.m;          // metric display: unit, factor and step
@@ -2284,8 +2309,15 @@ html.compact .card canvas { height: 160px; }
         state.P[it.k] = v * sc / uf;
         if (it.k === 'z0') { const d = v - old; for (let i = 0; i < NS; i++) state.prof[i] = clampZ(state.prof[i] + d); if (state.zLog) autoRange(false); else { state.zMin += d; state.zMax += d; } syncRange(); }
         if (it.k === 'lenIn') { for (const e of state.elems) e.x = Math.min(e.x, state.P.lenIn); renderEditor(); }
-      }, { noUndo: true, after: () => { syncEditor(); schedule(); } }));
+      }, { noUndo: true, after: () => { if (g.key === 'diel') syncMaterial(); syncEditor(); schedule(); } }));
     }));
+    railShows.push(syncMaterial);
+    $('#matSel').addEventListener('change', (ev) => {
+      const m = MATERIALS.find((x) => x.key === ev.target.value); if (!m) return;
+      pushUndo(true);
+      state.P.Dk = m.Dk; state.P.Df = m.Df; state.P.frefGHz = m.frefGHz;
+      railShows.forEach(f => f()); syncEditor(); schedule();
+    });
     GROUPS.forEach((g, gi) => {
       if (!g.loss) return;
       const cb = $('#p_' + g.loss.k);
@@ -2308,7 +2340,7 @@ html.compact .card canvas { height: 160px; }
     }
     $('#zFit').addEventListener('click', () => { autoRange(false); schedule(true); });
     $('#copyS2p').addEventListener('click', copyS2p);
-    syncRange();
+    syncRange(); syncMaterial();
   }
   // the loss checks, and dim the sliders they switch off
   function syncLoss() {

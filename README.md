@@ -58,7 +58,7 @@ If something looks wrong or could teach better, please
   your edits. Show/Hide and Clear memory sit next to it.
 - **Read** the TDR an instrument would show next to the profile you painted, with rise time, resolution and line delay;
   S11 and S22, S21 with its fitted loss, ILD, and where the power goes (transmitted, reflected, absorbed).
-- **Tune** the line (length, Z₀), a Djordjevic-Sarkar dielectric (defaults: MEGTRON 6 datasheet point), skin-effect
+- **Tune** the line (length, Z₀), a Djordjevic-Sarkar dielectric (a material list: MEGTRON 6, the default, MEGTRON 7, MEGTRON 8 and an FR-4, each at its data-sheet point), skin-effect
   and DC conductor loss, port impedances, sweep range and the TDR window. Conductor and dielectric loss can each be
   switched off.
 - **Arrange** the side panel with the arrows on each group (Shift+click moves to the top or bottom). The sun/moon
@@ -149,7 +149,10 @@ Numbers in brackets refer to the [References](#references) below.
   `ε(f) = ε∞ + Δε·ln((f₂+jf)/(f₁+jf)) / ln(f₂/f₁)`, anchored at one (Dk, Df) point at f_ref [4, Sec. 6.3.5], [5]:
   the same form as scikit-rf's `djordjevicsvensson` [6], [7], with its corner defaults of 1 kHz and 1 THz ([3] fitted
   10⁴ and 10¹² rad/s to FR-4). Defaults: MEGTRON 6 R-5775(N) laminate, Dk 3.35 and Df 0.004 at 12 GHz [8] (0.75 mm
-  core, disk-resonator method); the 2022 data sheet gives 3.34 and 0.0037 at 13 GHz.
+  core, disk-resonator method); the 2022 data sheet gives 3.34 and 0.0037 at 13 GHz. The Material list also loads
+  MEGTRON 7 R-5785(N), MEGTRON 8 R-5795(U) and an FR-4, Isola 370HR, at the Dk, Df and frequency of their data
+  sheets ([doc/SOURCES.md](doc/SOURCES.md), numbers 44 to 46). A data sheet gives one point; the model's dispersion
+  around it is the Djordjević-Sarkar form, not the material's measured curve.
 - Conductor: `R_dc + (1+j)·K·√f` per unit length. The skin term carries its internal inductance, a reactance equal to
   its resistance [9, eqs. (5)–(7)], which a causal √f resistance requires [10, Sec. 2.8], [4, App. E],
   [11, eq. (5)]. R_dc and the skin term are simply added, the simple approximation of [10, eq. [2.51]]: exact at DC,

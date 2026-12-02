@@ -293,6 +293,38 @@ numbers 16, 26, 29 and 30 here.
 
     *Cited in:* `test/engine.test.js`, which prints the rule for comparison.
 
+Numbers 44 to 46 were added in v0.8.18 for the Material list, after the check described above. The session that wrote
+the code read them from the makers' PDFs; they are not yet part of an independent check.
+
+44. Panasonic, "Laminate R-5785, prepreg R-5680: High speed, low loss multi-layer materials," Data Sheet
+    No. 19071228, Jul. 2019.
+
+    *Supports:* the MEGTRON 7 entry, R-5785(N) on low-Dk glass: Dk 3.35 and Df 0.002 at 12 GHz, typical values
+    (0.750 mm sample, core type 30; balanced-type circular disk resonance method). The same table gives 3.61 and
+    0.003 for R-5785 on E glass.
+
+    *Cited in:* page note.
+
+45. Panasonic, "Laminate R-5795, prepreg R-5690: Ultra-low transmission loss, highly heat-resistant multi-layer
+    circuit board materials," Data Sheet No. 22071526, Jul. 2022.
+
+    *Supports:* the MEGTRON 8 entry, R-5795(U) on ultra-low-Df glass: Dk 3.08 and Df 0.0012 at 14 GHz, typical
+    values (0.750 mm sample, 1078 × 10 ply; balanced-type circular disk resonance method, IEC 63185:2020). The same
+    table gives 3.13 and 0.0016 for R-5795(N) on low-Dk glass, which the page note quotes.
+
+    *Cited in:* page note.
+
+46. Isola, "370HR: Industry leading, standard loss, thermally robust epoxy laminate and prepreg," data sheet,
+    last updated Apr. 15, 2021. [Online]. Available: https://www.isola-group.com
+
+    *Supports:* the FR-4 entry: Dk 3.92 and Df 0.0250 at 10 GHz, typical values. The sheet calls 370HR a "180°C Tg
+    FR-4" system. Its table also gives Dk 4.24, 4.17, 4.04 and 3.92 and Df 0.0150, 0.0161, 0.0210 and 0.0250 at
+    100 MHz, 1, 2 and 5 GHz; the page note quotes the 1 GHz Df. Anchored at the 10 GHz point, the tool's dielectric
+    model gives Dk 4.21, 4.07, 4.02 and 3.96 and Df 0.023 to 0.025 there, so it follows the sheet's Dk and
+    overstates its loss below a few GHz.
+
+    *Cited in:* page note.
+
 ## Checked but not cited
 
 These were read for the check and either agree with sources already cited or were set aside.
