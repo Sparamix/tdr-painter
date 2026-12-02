@@ -163,45 +163,28 @@ or use:
 
 ## :warning: AI-Assisted Development Disclosure
 
-This project was developed with the assistance of **Anthropic Claude Opus 5.5**. We believe in full transparency
-about AI involvement in engineering work.
+This project was developed with the assistance of **Anthropic Claude** (Opus 5.5 up to v0.8.15, Fable 5.2 since). We
+believe in full transparency about AI involvement in engineering work.
 
 **We practice responsible vibe-coding.** AI accelerates development, but the physics in this tool goes through a
 verification protocol before it ships:
 
-1. **Independent reference models**: every validation structure is built a second time in scikit-rf from its own
-   parts (RLGC lines, its Djordjevic-Svensson permittivity, tees, opens and shorts, lumped elements). S-parameters
-   agree to 4e-11, the TDR to 2e-4 in ρ; 178/178 pass/fail checks pass.
+- **Independent reference models.** Every validation structure is built a second time in scikit-rf from its own
+  parts: S-parameters agree to 4e-11, the TDR to 2e-4 in ρ. With the physics checks (passivity, energy conservation,
+  causality) and textbook closed forms, 178/178 pass/fail checks pass.
+- **Literature check.** A separate Claude session checked every cited statement, equation and reference of v0.8.10
+  against the sources (133 items), under the author's direction; its findings were fixed in v0.8.11.
+  [doc/SOURCES.md](doc/SOURCES.md) lists each source and what it supports.
+- **Automated tests.** 185 unit, container, example and privacy checks and a browser smoke test run on every push.
+- **Clean-room implementation.** The engine is written from published equations; no proprietary code was referenced.
+  scikit-rf serves only as the reference in the validation and is not part of the page.
+- **Open to scrutiny.** The validation code, reference files and report are in the repository, with the
+  [bugs the protocol found](validation/report/REPORT.md#findings). Independent checks and bug reports are welcome via
+  [GitHub Issues](https://github.com/Sparamix/tdr-painter/issues).
 
-2. **Physics and textbook checks**: DC limits, passivity, energy conservation, causality (with non-causal negative
-   controls that must fail), the Beatty closed form, the quarter-wave stub null, the Bloch stopband and the
-   minimum-loss pad formula.
-
-3. **Literature check**: a separate Claude session checked every cited statement, equation and reference entry of
-   v0.8.10 against the sources, page by page (133 items), under the author's direction. Its findings were fixed in
-   v0.8.11; [doc/SOURCES.md](doc/SOURCES.md) lists every source and what it supports.
-
-4. **The protocol finds real bugs**: it showed that the TDR was drawn half a sample (1.2 ps) early, up to 3 Ω off on
-   sharp edges, which was fixed before release. See the
-   [findings](validation/report/REPORT.md#findings).
-
-5. **Outside data**: a VNA measurement and an ANSYS Circuit simulation published with scikit-rf are compared as well
-   (informational).
-
-6. **Automated tests**: 185 unit, container, example and privacy checks run on every push; every built-in example
-   must open cleanly and simulate as passive; a browser smoke test exercises the UI and confirms that the page makes
-   no network requests.
-
-7. **Clean-room implementation**: the engine is written from published equations (Djordjevic-Sarkar, the TDR area
-   method, the fitted-loss ILD); no proprietary code was referenced. scikit-rf is used only as an independent
-   reference in the validation, not in the page.
-
-8. **Open to community scrutiny**: the validation code, reference files and report are in the repository.
-   Independent checks and bug reports are welcome via [GitHub Issues](https://github.com/Sparamix/tdr-painter/issues).
-
-The AI assisted with code generation, documentation and the verification workflow. The human author (a signal
-integrity engineer) set the scope and the physics, chose the validation cases, reviewed the results and made the
-engineering decisions.
+The AI assisted with code, documentation and the verification workflow. The human author (a signal integrity
+engineer) set the scope and the physics, chose the validation cases, reviewed the results and made the engineering
+decisions.
 
 
 ## Attribution and scope

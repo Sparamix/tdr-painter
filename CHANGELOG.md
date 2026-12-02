@@ -5,6 +5,7 @@ Changes wait under "Unreleased" until a release gives them a version number.
 ## Unreleased
 
 - **A shorter README**, about half as long, with a "Run it" section: open the page online, or take the page as one file from a release. The detail moved, word for word, into `doc/`: [How it works](doc/HOW_IT_WORKS.md) with every equation and all references, [Privacy](doc/PRIVACY.md) and [Develop](doc/DEVELOP.md).
+- The README's AI disclosure is shorter: five points where there were eight, and it now names both Claude models that worked on the code.
 - **Releases on GitHub.** Pushing a version tag now publishes a GitHub Release by itself: this file's section for that version as the notes, and the page attached as one file, `tdr-painter-X.Y.Z.html`. Not every commit is a release any more: see [Versions and releases](doc/DEVELOP.md#versions-and-releases).
 
 ## 0.8.19 (2026-12-01)
