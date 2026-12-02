@@ -221,6 +221,17 @@ async def main():
         pad = await st("__tdrState.elems.find(e => e.id === __tdrState.selId)")
         check("attenuator 50 -> 75 ohm is held at the 5.72 dB minimum-loss pad", pad["type"] == "pad" and abs(pad["value"] - 5.72) < 1e-9, pad)
         check("attenuator hint lists the T-pad resistors", "to ground" in await pg.inner_text("#edHint"))
+        # hints: one fact per line, each its own span, the computed value in bold, no sentences
+        hint_lines = "Array.from(document.querySelectorAll('#edHint > span'), s => [s.innerText, Array.from(s.querySelectorAll('b'), b => b.innerText)])"
+        hl = await st(hint_lines)
+        check("attenuator hint: resistors, least loss and what it does to a mismatch, one per line",
+              len(hl) == 3 and hl[1][1] == ["5.72 dB"] and hl[2][1] == ["11.4 dB"] and not any(l[0].endswith(".") for l in hl), hl)
+        await pg.click("[data-add=stub]")
+        hl = await st(hint_lines)
+        check("open stub hint: the notch and the capacitance, each on its own line with its value in bold",
+              hl[0] == ["λ/4 notch in S21 near v/(4ℓ) = 26.9 GHz", ["26.9 GHz"]]
+              and hl[-1] == ["TDR dip of stub’s capacitance ℓ/(vZ) = 207 fF", ["207 fF"]], hl)
+        await pg.click("#edDel")
 
         # ---- memory traces: Data → Memory, Hide/Show, Clear ----
         await pg.select_option("#preset", label="Clean 50 Ω line")

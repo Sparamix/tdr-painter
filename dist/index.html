@@ -171,7 +171,8 @@ input[type=range] { accent-color: var(--ink); width: 120px; }
 .en-box input { width: 18px; height: 18px; margin: 0; accent-color: var(--ink); cursor: pointer; }
 .ed-head.off .glyph { background: var(--panel-2); color: var(--fg-3); box-shadow: inset 0 0 0 1px var(--fg-3); }
 .ed-head.off strong { color: var(--fg-3); text-decoration: line-through; text-decoration-thickness: 1.5px; }
-.ed-hint { color: var(--fg-2); font-size: 13px; flex: 1 1 220px; min-width: 0; }
+.ed-hint { color: var(--fg-2); font-size: 13px; flex: 1 1 220px; min-width: 0; display: flex; flex-direction: column; gap: 1px; }
+.ed-hint b { color: var(--fg); font-weight: 500; }
 .ed-actions { display: flex; gap: 6px; flex-wrap: wrap; }
 .ed-actions button { display: inline-flex; align-items: center; gap: 6px; }
 .ed-actions svg { width: 14px; height: 14px; flex: none; }
@@ -2084,29 +2085,33 @@ html.compact .card canvas { height: 160px; }
     if (pitch && e.count <= 1) { pitch.disabled = pitchN.disabled = true; }
     const v = (C0 / Math.sqrt(state.P.Dk)) / IN; // in/s
     const z0 = state.P.z0;
-    let hint = '';
-    if (e.type === 'C') hint = `TDR dip with time constant Z₀C/2 = ${(z0 * e.value / 2).toFixed(2)} ps; area method gives C = −(2/Z₀)∫ρ dt.`;
-    if (e.type === 'L') hint = `TDR peak with time constant L/(2Z₀) = ${(e.value * 1000 / (2 * z0)).toFixed(2)} ps; area method gives L = 2Z₀∫ρ dt.`;
-    if (e.type === 'R') hint = e.value >= 1e3 ? `At ${fmtZ(e.value)} this is an open contact: almost nothing gets past it.`
-      : `The line beyond it looks ${fmtZ(e.value)} higher all the way to DC, like a poor probe contact.`;
+    // One fact per line: what shows, where, and the formula with its value in bold. No sentences.
+    const b = (x) => `<b>${x}</b>`, ghz = (hz) => b((hz / 1e9).toFixed(1) + ' GHz');
+    let lines = [];
+    if (e.type === 'C') lines = [`TDR dip, time constant Z₀C/2 = ${b((z0 * e.value / 2).toFixed(2) + ' ps')}`, `Area method: C = −(2/Z₀)∫ρ dt`];
+    if (e.type === 'L') lines = [`TDR peak, time constant L/(2Z₀) = ${b((e.value * 1000 / (2 * z0)).toFixed(2) + ' ps')}`, `Area method: L = 2Z₀∫ρ dt`];
+    if (e.type === 'R') lines = e.value >= 1e3 ? [`Open contact at ${b(fmtZ(e.value))}: almost nothing gets past`]
+      : [`TDR beyond it reads ${b(fmtZ(e.value))} higher, down to DC`, `Like a poor probe contact`];
     if (e.type === 'stub') {
-      const vm = C0 / Math.sqrt(state.P.Dk), lenM = e.stubLen / 1000 * IN, fq = (v / (4 * e.stubLen / 1000) / 1e9).toFixed(1);
-      if (e.end === 'short') hint = e.stubZ < 1 ? `A short to ground at this point, DC included.`
-        : `Short to ground at DC, about ${(+(e.stubZ * lenM / vm * 1e12).toPrecision(3))} pH (Z·ℓ/v) at low frequency, and an open at v/(4ℓ) = ${fq} GHz, where the line passes.`;
-      else hint = e.stubZ < 1 ? `A ${fmtZ(e.stubZ)} open stub is a ${fmtC(lenM / vm / e.stubZ)} capacitor, not a short: it is open at DC, so after it the TDR reads high and creeps up (the 1001-point sweep can't resolve so slow a charge). For a short to ground, set the far end to Shorted.`
-        : e.stubZ > 1e3 ? `A ${fmtZ(e.stubZ)} open stub draws almost no current: it is nearly invisible.`
-        : `Quarter-wave notch in S21 near v/(4ℓ) = ${fq} GHz; the TDR shows only the dip of a capacitor ℓ/(vZ) = ${fmtC(lenM / vm / e.stubZ)}.`;
+      const vm = C0 / Math.sqrt(state.P.Dk), lenM = e.stubLen / 1000 * IN, fq = vm / (4 * lenM);
+      if (e.end === 'short') lines = e.stubZ < 1 ? [`A short to ground here, DC included`]
+        : [`Short to ground at DC`, `Low-frequency inductance Zℓ/v = ${b(fmtL(e.stubZ * lenM / vm))}`, `λ/4 open at v/(4ℓ) = ${ghz(fq)}: the line passes`];
+      else lines = e.stubZ < 1 ? [`A capacitor, not a short: ℓ/(vZ) = ${b(fmtC(lenM / vm / e.stubZ))}, open at DC`,
+          `TDR after it reads high and creeps up: too slow a charge for the sweep to resolve`, `For a short to ground, set Far end to Shorted`]
+        : e.stubZ > 1e3 ? [`Draws almost no current: nearly invisible`]
+        : [`λ/4 notch in S21 near v/(4ℓ) = ${ghz(fq)}`, `TDR dip of stub’s capacitance ℓ/(vZ) = ${b(fmtC(lenM / vm / e.stubZ))}`];
     }
     if (e.type === 'pad') {
       const pr = E.padResistors(e.zIn, e.zOut, e.value), amin = E.padMinLoss(e.zIn, e.zOut);
-      const r = (x) => x < 0.005 ? '0' : (+x.toPrecision(4)) + ' Ω';
-      hint = `T pad: ${r(pr.r1)} in series on the Tx side, ${r(pr.r3)} to ground, ${r(pr.r2)} in series on the Rx side. ` +
-        (amin > 0.005 ? `Between ${trimNum(e.zIn)} and ${trimNum(e.zOut)} Ω no resistive pad matched at both ends can lose less than ${amin.toFixed(2)} dB (a minimum-loss L pad). ` : '') +
-        `Seen through it, a mismatch behind the pad returns ${(2 * pr.dB).toFixed(1)} dB weaker, when the pad sits between the impedances it was designed for.`;
+      const r = (x) => b(x < 0.005 ? '0 Ω' : (+x.toPrecision(4)) + ' Ω');
+      lines = [`T pad, Tx to Rx: ${r(pr.r1)} series, ${r(pr.r3)} to ground, ${r(pr.r2)} series`];
+      if (amin > 0.005) lines.push(`Least loss matched at both ends, ${trimNum(e.zIn)} to ${trimNum(e.zOut)} Ω: ${b(amin.toFixed(2) + ' dB')} (an L pad)`);
+      lines.push(`Mismatch behind it returns ${b((2 * pr.dB).toFixed(1) + ' dB')} weaker, at its design impedances`);
     }
-    if (e.count > 1) hint += ` Periodic: first stopband near v/(2p) = ${(v / (2 * e.pitch) / 1e9).toFixed(1)} GHz.`;
-    $('#edHint').textContent = hint;
+    if (e.count > 1) lines.push(`Periodic: first stopband near v/(2p) = ${ghz(v / (2 * e.pitch))}`);
+    $('#edHint').innerHTML = lines.map((l) => `<span>${l}</span>`).join('');
   }
+  function fmtL(h) { return h >= 1e-9 ? (+(h * 1e9).toPrecision(3)) + ' nH' : (+(h * 1e12).toPrecision(3)) + ' pH'; }
   function fmtC(c) { return c >= 1e-9 ? (+(c * 1e9).toPrecision(3)) + ' nF' : c >= 1e-12 ? (+(c * 1e12).toPrecision(3)) + ' pF' : (+(c * 1e15).toPrecision(3)) + ' fF'; }
   document.querySelectorAll('[data-add]').forEach(b => b.addEventListener('click', () => {
     pushUndo();
