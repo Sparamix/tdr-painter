@@ -27,8 +27,9 @@ scripts, and the area labels and the ILD fit were also recomputed with independe
 of the source, and that the statement was found at the location given. The source documents themselves are not in
 the repository.
 
-Numbers 1 to 27 match the [README's reference list](../README.md#references). The roadmap's footnotes [1] to [4] are
-numbers 16, 26, 29 and 30 here.
+Numbers 1 to 27 and 44 to 46 match the reference list in [How it works](HOW_IT_WORKS.md#references), which was part
+of the README until v0.8.19; "How it works" below means that document. The roadmap's footnotes [1] to [4] are numbers
+16, 26, 29 and 30 here.
 
 ## Cited in the repository
 
@@ -43,7 +44,7 @@ numbers 16, 26, 29 and 30 here.
    T pad, eqs. (8.27)–(8.31), pp. 388–390; return loss through an attenuator, eq. (12.3a), p. 560; microstrip,
    pp. 141 and 148–149, and its frequency-dependent ε_eff, eq. (3.200), p. 150.
 
-   *Cited in:* README, validation report, engine comments, `validation/models.py`.
+   *Cited in:* How it works, validation report, engine comments, `validation/models.py`.
 
 2. D. A. Frickey, "Conversions between S, Z, Y, h, ABCD, and T parameters which are valid for complex source and
    load impedances," *IEEE Trans. Microw. Theory Techn.*, vol. 42, no. 2, pp. 205–211, Feb. 1994,
@@ -51,7 +52,7 @@ numbers 16, 26, 29 and 30 here.
 
    *Supports:* ABCD to S with unequal real port impedances, Table III, p. 208, matched term by term.
 
-   *Cited in:* README, engine comments.
+   *Cited in:* How it works, engine comments.
 
 3. A. R. Djordjević, R. M. Biljić, V. D. Likar-Smiljanić, and T. K. Sarkar, "Wideband frequency-domain
    characterization of FR-4 and time-domain causality," *IEEE Trans. Electromagn. Compat.*, vol. 43, no. 4,
@@ -61,7 +62,7 @@ numbers 16, 26, 29 and 30 here.
    constant Dk and Df is not causal, pp. 665–666, Fig. 5; the conductor term, eq. (9), p. 666. Its own corner
    frequencies are 10⁴ and 10¹² rad/s, not the tool's defaults.
 
-   *Cited in:* README, validation report, engine comments.
+   *Cited in:* How it works, validation report, engine comments.
 
 4. S. H. Hall and H. L. Heck, *Advanced Signal Integrity for High-Speed Digital Designs*. Hoboken, NJ, USA: Wiley,
    2009.
@@ -71,7 +72,7 @@ numbers 16, 26, 29 and 30 here.
    DC-to-skin transition, eq. (5-13), p. 209; causality of the conductor term, pp. 201–202 and App. E, p. 650;
    surface roughness, Sec. 5.3; back-drilled via stubs, p. 435.
 
-   *Cited in:* README, validation report, engine comments.
+   *Cited in:* How it works, validation report, engine comments.
 
 5. Y. Shlepnev, "Broadband material model identification with GMS-parameters," in *Proc. IEEE 24th Elect. Perform.
    Electron. Packag. Syst. (EPEPS)*, San Jose, CA, USA, Oct. 2015, pp. 155–158,
@@ -79,7 +80,7 @@ numbers 16, 26, 29 and 30 here.
 
    *Supports:* defining a wideband dielectric model by Dk and Df at one frequency, Sec. IV, p. 157.
 
-   *Cited in:* README, engine comments.
+   *Cited in:* How it works, engine comments.
 
 6. scikit-rf developers, *scikit-rf*, ver. 2.2.0. [Online]. Available: https://scikit-rf.org
 
@@ -88,7 +89,7 @@ numbers 16, 26, 29 and 30 here.
    `windowed()` and `time_gate()`, Hamming in `step_response()` and `impulse_response()`); `extrapolate_to_dc`
    defaults to `kind='cubic'`. Read from the 2.2.0 source.
 
-   *Cited in:* README, validation report, page note, engine comments, the validation code.
+   *Cited in:* How it works, validation report, page note, engine comments, the validation code.
 
 7. A. Arsenovic *et al.*, "scikit-rf: An open source Python package for microwave network creation, analysis, and
    calibration [Speaker's Corner]," *IEEE Microw. Mag.*, vol. 23, no. 1, pp. 98–105, Jan. 2022,
@@ -96,7 +97,7 @@ numbers 16, 26, 29 and 30 here.
 
    *Supports:* the citation for scikit-rf itself.
 
-   *Cited in:* README, validation report.
+   *Cited in:* How it works, validation report.
 
 8. Panasonic, "Laminate R-5775(N), prepreg R-5670(N): High speed, low loss multi-layer materials (low Dk glass cloth
    version)," Data Sheet No. 17061630, Jun. 2017.
@@ -104,7 +105,7 @@ numbers 16, 26, 29 and 30 here.
    *Supports:* the default material, Dk 3.35 and Df 0.004 at 12 GHz (0.75 mm core, disk-resonator method). Superseded
    by No. 22040130, Apr. 2022, which gives 3.34 and 0.0037 at 13 GHz; the tool keeps the 2017 point.
 
-   *Cited in:* README, page note.
+   *Cited in:* How it works, page note.
 
 9. H. A. Wheeler, "Formulas for the skin effect," *Proc. IRE*, vol. 30, no. 9, pp. 412–424, Sep. 1942,
    doi: [10.1109/JRPROC.1942.232015](https://doi.org/10.1109/JRPROC.1942.232015).
@@ -112,7 +113,7 @@ numbers 16, 26, 29 and 30 here.
    *Supports:* the surface impedance of a good conductor, resistance equal to internal reactance, eqs. (5)–(7),
    p. 415, for smooth conductors at least two skin depths thick.
 
-   *Cited in:* README, validation report, engine comments.
+   *Cited in:* How it works, validation report, engine comments.
 
 10. H. Johnson and M. Graham, *High-Speed Signal Propagation: Advanced Black Magic*. Upper Saddle River, NJ, USA:
     Prentice Hall, 2003.
@@ -121,7 +122,7 @@ numbers 16, 26, 29 and 30 here.
     R_dc to the skin term, eq. [2.51], pp. 71–73 and 75; TDR creep from series resistance, pp. 169–171, 188–189 and
     205; the minimum-loss pad, Table 5.6, pp. 315–317; corner capacitance, p. 304; coupling in a serpentine, p. 612.
 
-    *Cited in:* README, validation report, page note, engine comments, `doc/FILE_FORMAT.md`.
+    *Cited in:* How it works, validation report, page note, engine comments, `doc/FILE_FORMAT.md`.
 
 11. C. Svensson and G. E. Dermer, "Time domain modeling of lossy interconnects," *IEEE Trans. Adv. Packag.*, vol. 24,
     no. 2, pp. 191–196, May 2001, doi: [10.1109/6040.928754](https://doi.org/10.1109/6040.928754).
@@ -129,7 +130,7 @@ numbers 16, 26, 29 and 30 here.
     *Supports:* the same dielectric function, eq. (11), pp. 192–193; non-causal constant Dk and Df, Fig. 1, p. 192;
     the causal skin term, eq. (5), pp. 191–192.
 
-    *Cited in:* README.
+    *Cited in:* How it works.
 
 12. J. F. Kaiser and R. W. Schafer, "On the use of the I0-sinh window for spectrum analysis," *IEEE Trans. Acoust.,
     Speech, Signal Process.*, vol. ASSP-28, no. 1, pp. 105–107, Feb. 1980,
@@ -137,14 +138,14 @@ numbers 16, 26, 29 and 30 here.
 
     *Supports:* the Kaiser window, eq. (1), p. 105. The paper calls the parameter α; the tool calls it β.
 
-    *Cited in:* README, engine comments.
+    *Cited in:* How it works, engine comments.
 
 13. SciPy developers, "scipy.signal.windows.kaiser," in *SciPy v1.18.0 Manual*. [Online]. Available:
     https://docs.scipy.org/doc/scipy/reference/generated/scipy.signal.windows.kaiser.html
 
     *Supports:* the same window definition, in current form. The engine's window equals NumPy's to 1e-15.
 
-    *Cited in:* README, engine comments.
+    *Cited in:* How it works, engine comments.
 
 14. P. J. Pupalaikis, *S-Parameters for Signal Integrity*. Cambridge, U.K.: Cambridge Univ. Press, 2020,
     doi: [10.1017/9781108784863](https://doi.org/10.1017/9781108784863).
@@ -153,14 +154,14 @@ numbers 16, 26, 29 and 30 here.
     the opposite sign, from its ABCD definition); TDR creep on a lossy line, p. 456. Not a source for the (1 + j) conductor
     form: p. 188 uses R + R_se√f with a constant L.
 
-    *Cited in:* README, engine comments.
+    *Cited in:* How it works, engine comments.
 
 15. Keysight Technologies, "High precision time domain reflectometry (TDR)," Appl. Note 5988-9826EN, Jan. 29, 2024.
 
     *Supports:* resolution as the one-way distance v·t_r/2 that two reflections need to show separately, a rule of
     thumb, p. 14.
 
-    *Cited in:* README.
+    *Cited in:* How it works.
 
 16. Keysight Technologies, "Transformation to time domain," E5071C network analyzer online help. [Online].
     Available: https://helpfiles.keysight.com/csg/e5071c/measurement_with_options/time_domain_analysis/transformation_to_time_domain.htm
@@ -168,7 +169,7 @@ numbers 16, 26, 29 and 30 here.
     *Supports:* the 10–90 % step rise time from 0.45/f_max (Kaiser β = 0) to 1.466/f_max (β = 13); the window sets
     rise time and ringing together.
 
-    *Cited in:* README, roadmap.
+    *Cited in:* How it works, roadmap.
 
 17. D. J. Dascher, "Measuring parasitic capacitance and inductance using TDR," *Hewlett-Packard J.*, vol. 47, no. 2,
     pp. 83–96, Apr. 1996.
@@ -176,7 +177,7 @@ numbers 16, 26, 29 and 30 here.
     *Supports:* the TDR area method, L = 2Z₀∫ρ dt and C = −(2/Z₀)∫ρ dt over round-trip time, pp. 88–91; the time
     constants Z₀C/2 (p. 88) and L/(2Z₀) (p. 89).
 
-    *Cited in:* README, engine comments.
+    *Cited in:* How it works, engine comments.
 
 18. Optical Internetworking Forum, "Common electrical I/O (CEI): Electrical and jitter interoperability agreements
     for 6G+ bps, 11G+ bps, 25G+ bps I/O and 56G+ bps," Implementation Agreement OIF-CEI-04.0, Dec. 29, 2017.
@@ -186,7 +187,7 @@ numbers 16, 26, 29 and 30 here.
     weighting, eqs. (12-2) and (12-3), pp. 251–252; the 0.05 GHz lower limit, Table 10-4, p. 221; ILD = IL − IL_fitted,
     eq. (10-3), p. 221.
 
-    *Cited in:* README, page note, engine comments, tests.
+    *Cited in:* How it works, page note, engine comments, tests.
 
 19. A. Healey, "Proposed text for fitted insertion loss," IEEE P802.3ba Task Force, San Francisco, CA, USA,
     doc. healey_05_0709, Jul. 15, 2009. [Online]. Available:
@@ -195,7 +196,7 @@ numbers 16, 26, 29 and 30 here.
     *Supports:* the origin of the idea: a three-term fit a₁√f + a₂f + a₄f² from 50 MHz to 7.5 GHz, eq. (1), p. 1,
     and ILD = IL − IL_fitted, eq. (4), p. 2. Not the four-term fit the tool uses.
 
-    *Cited in:* README.
+    *Cited in:* How it works.
 
 20. W. M. Middleton and M. E. Van Valkenburg, Eds., *Reference Data for Engineers: Radio, Electronics, Computer, and
     Communications*, 9th ed. Boston, MA, USA: Newnes, 2002, ch. 11.
@@ -203,14 +204,14 @@ numbers 16, 26, 29 and 30 here.
     *Supports:* the minimum-loss pad formula as printed, and that the bound holds for a pad matched at both ends,
     p. 11-3.
 
-    *Cited in:* README, page note, engine comments, `doc/FILE_FORMAT.md`.
+    *Cited in:* How it works, page note, engine comments, `doc/FILE_FORMAT.md`.
 
 21. H. Johnson, "Who's afraid of the big bad bend?," *EDN*, May 11, 2000. [Online]. Available:
     https://sigcon.com/Pubs/edn/bigbadbend.htm
 
     *Supports:* about 0.012 pF per 90° corner, for an 8 mil, 50 Ω microstrip in FR-4.
 
-    *Cited in:* README, the serpentine example.
+    *Cited in:* How it works, the serpentine example.
 
 22. E. Hammerstad and Ø. Jensen, "Accurate models for microstrip computer-aided design," in *IEEE MTT-S Int.
     Microw. Symp. Dig.*, Washington, DC, USA, May 1980, pp. 407–409,
@@ -219,13 +220,13 @@ numbers 16, 26, 29 and 30 here.
     *Supports:* for 42 Ω on Dk 3.35, W/h = 3.04 and ε_eff = 2.71, eqs. (1)–(5), p. 407, and the dielectric loss
     factor 0.90, eq. (33), p. 408.
 
-    *Cited in:* README, the microstrip examples.
+    *Cited in:* How it works, the microstrip examples.
 
 23. FormFactor, "InfinityXT probe: RF/mmW probe series," Data Sheet INFINITYXT-DS-0820, 2020.
 
     *Supports:* typical contact resistance under 0.05 Ω on aluminum pads and under 0.02 Ω on gold pads, p. 3.
 
-    *Cited in:* README, the probing examples.
+    *Cited in:* How it works, the probing examples.
 
 24. FormFactor, "Infinity Probe mechanical layout rules," Appl. Note InfLayoutRule-AN-1115, 2022; and FormFactor,
     "Layout rules for GHz-probing," Appl. Note Layout-0720, 2020.
@@ -234,7 +235,7 @@ numbers 16, 26, 29 and 30 here.
     InfLayoutRule-AN-1115, p. 2, a ratio only and not a value for a lifted ground; that a probe cannot land on a buried
     stripline, pp. 5–6 (with number 1, p. 141).
 
-    *Cited in:* README, the probing examples.
+    *Cited in:* How it works, the probing examples.
 
 25. [Author not named on the slides], "Probe tip characterization using self-calibration," Lab. RF Modeling,
     Fachhochschule Würzburg-Schweinfurt, presented at AK Bipolarmodellierung, 2008. [Online]. Available:
@@ -243,7 +244,7 @@ numbers 16, 26, 29 and 30 here.
     *Supports:* the short standard reads 49.8 pH through a Cascade ACP GS probe and 2.4 pH through an HPC GSG
     (slide 10), and 4.8 pH through an ACP40 GSG (slide 11). These are figures for scale; none is a lifted ground.
 
-    *Cited in:* README, the probing examples.
+    *Cited in:* How it works, the probing examples.
 
 26. E. Bogatin, *Bogatin's Practical Guide to Transmission Line Design and Characterization for Signal Integrity
     Applications*. Norwood, MA, USA: Artech House, 2020.
@@ -253,14 +254,14 @@ numbers 16, 26, 29 and 30 here.
     masking, Sec. 9.9, pp. 254–257; series resistance makes the reflected voltage rise, Sec. 10.6, p. 272, and does
     so from both ends while a real taper flips its slope, p. 274.
 
-    *Cited in:* README, roadmap.
+    *Cited in:* How it works, roadmap.
 
 27. PKWARE Inc., "APPNOTE.TXT – .ZIP file format specification," ver. 6.3.10, Nov. 1, 2022. [Online]. Available:
     https://pkware.cachefly.net/webdocs/casestudies/APPNOTE.TXT
 
     *Supports:* the `.tdrp` file is a standard ZIP archive.
 
-    *Cited in:* README, `src/tdrp.js`.
+    *Cited in:* How it works, `src/tdrp.js`.
 
 28. Anritsu, "Verification kit components," in *VectorStar MS4640A Series Microwave Vector Network Analyzer
     Calibration and Measurement*, doc. 10450-00008, Rev. L, ch. "Verification." [Online]. Available:
@@ -303,7 +304,7 @@ the code read them from the makers' PDFs; they are not yet part of an independen
     (0.750 mm sample, core type 30; balanced-type circular disk resonance method). The same table gives 3.61 and
     0.003 for R-5785 on E glass.
 
-    *Cited in:* page note.
+    *Cited in:* How it works, page note.
 
 45. Panasonic, "Laminate R-5795, prepreg R-5690: Ultra-low transmission loss, highly heat-resistant multi-layer
     circuit board materials," Data Sheet No. 22071526, Jul. 2022.
@@ -312,7 +313,7 @@ the code read them from the makers' PDFs; they are not yet part of an independen
     values (0.750 mm sample, 1078 × 10 ply; balanced-type circular disk resonance method, IEC 63185:2020). The same
     table gives 3.13 and 0.0016 for R-5795(N) on low-Dk glass, which the page note quotes.
 
-    *Cited in:* page note.
+    *Cited in:* How it works, page note.
 
 46. Isola, "370HR: Industry leading, standard loss, thermally robust epoxy laminate and prepreg," data sheet,
     last updated Apr. 15, 2021. [Online]. Available: https://www.isola-group.com
@@ -323,7 +324,7 @@ the code read them from the makers' PDFs; they are not yet part of an independen
     model gives Dk 4.21, 4.07, 4.02 and 3.96 and Df 0.023 to 0.025 there, so it follows the sheet's Dk and
     overstates its loss below a few GHz.
 
-    *Cited in:* page note.
+    *Cited in:* How it works, page note.
 
 ## Checked but not cited
 
@@ -408,5 +409,5 @@ These are stated in the repository on other grounds, and say so where they appea
   Sec. 4.4) and the stub admittances (number 1, eqs. (2.45c), (2.46c)); `test/engine.test.js` checks it against the
   solver, and the editor shows it with ≈.
 - **The scaling of R′ and L′ with Z and of C′ with 1/Z:** exact for a parallel-plate line (number 1, Table 2.1) and
-  a modelling assumption otherwise. It is stated as such in the README and the validation report.
+  a modelling assumption otherwise. It is stated as such in How it works and the validation report.
 - **Numbers in the example notes:** computed with the engine. The check re-ran them with its own scripts.

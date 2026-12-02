@@ -32,6 +32,8 @@ Open an [issue](https://github.com/Sparamix/tdr-painter/issues). For a wrong res
 
 ## Code changes
 
+How to build and test, and where each part lives: [doc/DEVELOP.md](doc/DEVELOP.md).
+
 Keep the page dependency-free and offline: no network requests, no browser storage, no external scripts or fonts. `npm test` enforces this (`test/privacy.test.js`). For UI changes, `python test/ui_smoke.py` runs the page in Chrome (needs Playwright).
 
 Engine changes should keep `python validation/run_validation.py` passing (see [`validation/`](validation/README.md)); if a change moves a result on purpose, say why in the pull request.
