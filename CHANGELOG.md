@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.8.19 (2026-12-01)
+
+- The Transmission line panel shows, under Length, how many cells the line is cut into and how long each is, for example "1000 cells × 2 mil". The line follows the length, the cell count and the units. Switching the cell count no longer prints a sentence at the top of the page.
+
 ## 0.8.18 (2026-12-01)
 
 - **Material list** in the Dielectric panel: MEGTRON 6 (the default, as before), MEGTRON 7, MEGTRON 8 and an FR-4, Isola 370HR. Picking one loads the Dk, Df and frequency of its data sheet, and the note under the list names the sheet. Changing a value by hand shows "Custom values". The sources are numbers 44 to 46 in `doc/SOURCES.md`.
