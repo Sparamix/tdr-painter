@@ -147,7 +147,7 @@ Using TDR Painter in a course, a talk or a paper? *We'd love to hear about it!*
 Click **"Cite this repository"** in the GitHub sidebar for APA or BibTeX (it reads [`CITATION.cff`](CITATION.cff)),
 or use:
 
-> G. Maghlakelidze, "TDR Painter: an in-browser TDR and S-parameter teaching tool," version 0.8.19, 2026.
+> G. Maghlakelidze, "TDR Painter: an in-browser TDR and S-parameter teaching tool," version 0.8.20, 2026.
 > [Online]. Available: <https://github.com/Sparamix/tdr-painter>
 
 

@@ -2,7 +2,7 @@
 
 Changes wait under "Unreleased" until a release gives them a version number.
 
-## Unreleased
+## 0.8.20 (2026-12-01)
 
 - **Export: a Touchstone file.** The Export panel has a new "*.S2P file" button next to the copy button, now labelled "S2P text"; both carry an icon. The file is named after the project and holds exactly the text the copy button gives.
 - The Export note says what `[Reference]` is. It read like a placeholder left in the text; it is the Touchstone 2.0 keyword that holds one reference impedance per port, written only when Tx and Rx differ. With equal ports the file is version 1 and the reference is on its `#` line.
