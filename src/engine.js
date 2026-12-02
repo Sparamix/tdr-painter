@@ -172,6 +172,16 @@
     const r3 = 2 * Math.sqrt(K * z1 * z2) / (K - 1);
     return { r1: Math.max(0, z1 * (K + 1) / (K - 1) - r3), r2: Math.max(0, z2 * (K + 1) / (K - 1) - r3), r3, dB: a };
   }
+  /** Where one stub alone takes 3 dB out of S21: the stub across a line matched to z0 on both sides, without loss.
+   *  A shunt admittance Y there gives S21 = 2/(2 + Y z0) (the shunt-element ABCD matrix [1 0; Y 1], Pozar Sec. 4.4,
+   *  through the ABCD-to-S conversion used in solve()), so a susceptance B costs 3 dB where |B| z0/2 = 1.
+   *  Open stub, B = tan(βℓ)/Zs (Pozar eq. (2.46c)): tan(βℓ) = 2 Zs/z0, and the stub takes more above that, up to
+   *  the quarter-wave notch. Shorted stub, B = −cot(βℓ)/Zs (eq. (2.45c)): tan(βℓ) = z0/(2 Zs), and it takes more
+   *  below that, down to the short at DC. βℓ = 2π f ℓ/v. Derived here, not quoted; the tests check it against
+   *  solve(). Returns Hz. With loss, or with anything but z0 on either side of the stub, it is approximate. */
+  function stub3dBHz(stubZ, z0, lenM, v, short) {
+    return Math.atan(short ? z0 / (2 * stubZ) : 2 * stubZ / z0) * v / (2 * Math.PI * lenM);
+  }
   function buildCascade(prof, elems, P) {
     const ns = prof.length;
     const dx = P.lenIn / ns;
@@ -456,7 +466,7 @@
     return out;
   }
 
-  const api = { C0, IN, makeDS, prepare, buildCascade, solve, tdr, riseTime, ildFit, excursions, fft, besselI0, padMinLoss, padResistors };
+  const api = { C0, IN, makeDS, prepare, buildCascade, solve, tdr, riseTime, ildFit, excursions, fft, besselI0, padMinLoss, padResistors, stub3dBHz };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   else root.TDREngine = api;
 })(typeof window !== 'undefined' ? window : globalThis);

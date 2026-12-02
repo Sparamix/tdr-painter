@@ -372,6 +372,23 @@ const db = (r, i) => 20 * Math.log10(mag(r, i));
   check('6 dB, 50 ohm T pad: shunt 66.93 ohm', r.r3, 66.93, 0.01);
 }
 
+// 11h) The stub's 3 dB point in the editor hint: one stub across a lossless, matched 50 ohm line loses 3.01 dB where
+//      stub3dBHz says. Open: more loss above it, up to the quarter-wave notch. Shorted: more loss below it.
+{
+  const P = { ...base, lossless: true }, prep = E.prepare(P), v = E.C0 / Math.sqrt(P.Dk), lenM = 60e-3 * E.IN;
+  const crossing = (stubZ, end) => {
+    const s = E.solve(prep, E.buildCascade(flat(50), [{ id: 1, type: 'stub', x: 1, stubZ, stubLen: 60, end, count: 1, pitch: 0 }], P));
+    const il = (k) => -10 * Math.log10(s.s21r[k] ** 2 + s.s21i[k] ** 2), X = 10 * Math.log10(2);
+    const kq = Math.floor(v / (4 * lenM) / prep.df);   // below the quarter-wave frequency the loss crosses 3.01 dB once
+    for (let k = 2; k <= kq; k++) if ((il(k - 1) - X) * (il(k) - X) <= 0) return (prep.f[k - 1] + (X - il(k - 1)) / (il(k) - il(k - 1)) * prep.df) / 1e9;
+    return NaN;
+  };
+  for (const [z, end] of [[25, 'open'], [45, 'open'], [90, 'open'], [20, 'short'], [45, 'short']])
+    check(`${end} stub, ${z} ohm: 3 dB point (GHz)`, E.stub3dBHz(z, 50, lenM, v, end === 'short') / 1e9, crossing(z, end), 0.01);
+  check('open stub, 45 ohm on 50 ohm: tan(beta l) = 1.8 at the 3 dB point',
+    Math.tan(2 * Math.PI * E.stub3dBHz(45, 50, lenM, v, false) * lenM / v), 1.8, 1e-12);
+}
+
 // 11g) Side-panel order from the view: known names once, missing ones appended in the default order
 {
   const PJ = require(path.join(__dirname, '..', 'src', 'project.js'));

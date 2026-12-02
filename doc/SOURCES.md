@@ -370,7 +370,10 @@ These are stated in the repository on other grounds, and say so where they appea
 - **Derivations:** a one-port cannot tell signal-tip from ground-tip resistance, and the two ground tips count in
   parallel; a series R makes the line beyond it read R higher down to DC; a compensated pad behaves like a line of
   √(L/C); a span of another Dk appears len·√(Dk_span/Dk_line) long on a lossless line; the S21 and the peak of the
-  Beatty closed form follow from Pozar eq. (5.41).
+  Beatty closed form follow from Pozar eq. (5.41); one stub across a lossless line matched to Z₀ on both sides takes
+  3 dB out of S21 where tan(βℓ) = 2Z_s/Z₀ (open) or Z₀/(2Z_s) (shorted), from the shunt-element ABCD matrix (number 1,
+  Sec. 4.4) and the stub admittances (number 1, eqs. (2.45c), (2.46c)); `test/engine.test.js` checks it against the
+  solver, and the editor shows it with ≈.
 - **The scaling of R′ and L′ with Z and of C′ with 1/Z:** exact for a parallel-plate line (number 1, Table 2.1) and
   a modelling assumption otherwise. It is stated as such in the README and the validation report.
 - **Numbers in the example notes:** computed with the engine. The check re-ran them with its own scripts.

@@ -1274,12 +1274,14 @@ html.compact .card canvas { height: 160px; }
       : [`TDR beyond it reads ${b(fmtZ(e.value))} higher, down to DC`, `Like a poor probe contact`];
     if (e.type === 'stub') {
       const vm = C0 / Math.sqrt(state.P.Dk), lenM = e.stubLen / 1000 * IN, fq = vm / (4 * lenM);
+      // the stub's own 3 dB point; approximate here, since the line has loss and may not be Z₀ on both sides
+      const f3 = (rhs) => `<span title="Where this stub alone takes 3 dB, on a lossless line that is Line Z₀ on both sides: tan(2πfℓ/v) = ${rhs}">Stub alone: −3 dB in S21 at ≈ ${ghz(E.stub3dBHz(e.stubZ, z0, lenM, vm, e.end === 'short'))}</span>`;
       if (e.end === 'short') lines = e.stubZ < 1 ? [`A short to ground here, DC included`]
-        : [`Short to ground at DC`, `Low-frequency inductance Zℓ/v = ${b(fmtL(e.stubZ * lenM / vm))}`, `λ/4 open at v/(4ℓ) = ${ghz(fq)}: the line passes`];
+        : [`Short to ground at DC`, `Low-frequency inductance Zℓ/v = ${b(fmtL(e.stubZ * lenM / vm))}`, `${f3('Line Z₀ / (2 × Stub Z₀)')}, more below`, `λ/4 open at v/(4ℓ) = ${ghz(fq)}: the line passes`];
       else lines = e.stubZ < 1 ? [`A capacitor, not a short: ℓ/(vZ) = ${b(fmtC(lenM / vm / e.stubZ))}, open at DC`,
           `TDR after it reads high and creeps up: too slow a charge for the sweep to resolve`, `For a short to ground, set Far end to Shorted`]
         : e.stubZ > 1e3 ? [`Draws almost no current: nearly invisible`]
-        : [`λ/4 notch in S21 near v/(4ℓ) = ${ghz(fq)}`, `TDR dip of stub’s capacitance ℓ/(vZ) = ${b(fmtC(lenM / vm / e.stubZ))}`];
+        : [`λ/4 notch in S21 near v/(4ℓ) = ${ghz(fq)}`, f3('2 × Stub Z₀ / Line Z₀'), `TDR dip of stub’s capacitance ℓ/(vZ) = ${b(fmtC(lenM / vm / e.stubZ))}`];
     }
     if (e.type === 'pad') {
       const pr = E.padResistors(e.zIn, e.zOut, e.value), amin = E.padMinLoss(e.zIn, e.zOut);
