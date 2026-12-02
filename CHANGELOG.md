@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.8.18 (2026-12-01)
+
+- **Material list** in the Dielectric panel: MEGTRON 6 (the default, as before), MEGTRON 7, MEGTRON 8 and an FR-4, Isola 370HR. Picking one loads the Dk, Df and frequency of its data sheet, and the note under the list names the sheet. Changing a value by hand shows "Custom values". The sources are numbers 44 to 46 in `doc/SOURCES.md`.
+- **Shift + scroll over the TDR Canvas sizes the brush**: up grows it, down shrinks it, about 15 % a notch.
+- **Experimental: line length from 1 mm to 1000 mm**, with "Allow very short and very long lines" in Settings. The brush and the position steps follow the line, and long lines take more sweep points.
+- **Experimental: cells along the line**, Lite 250, Default 500 or High 1000, in Settings. Splitting cells is the same circuit; merging them is close, and Undo restores them. Dropped-in elements sit on cell edges, so fewer cells place them more coarsely.
+- The x-axis labels of the TDR Canvas carry the decimals their tick step needs: a 3 in line has ticks every 0.25 in, which read 0.3, 0.5, 0.8.
+
 ## 0.8.17 (2026-12-01)
 
 - **"Stub Z₀ impedance"** replaces "Stub impedance" as the label. It is the characteristic impedance of the stub's own transmission line, not what the stub presents to the main line, and a tooltip on the label says so.
