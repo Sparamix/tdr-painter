@@ -13,9 +13,9 @@
   const DEFAULTS = {
     lenIn: 2, z0: 50, Dk: 3.35, Df: 0.004, frefGHz: 12, dsLowHz: 1e3, dsHighHz: 1e12,
     condLoss: 0.4, condRefGHz: 10, rdc: 0.2, fmaxGHz: 50, nf: 1001,
-    zTx: 50, zRx: 50, beta: 4.2, lossless: false, condLossless: false, dielLossless: false, extremeZ: false,
+    zTx: 50, zRx: 50, beta: 4.2, lossless: false, condLossless: false, dielLossless: false, extremeZ: false, extremeLen: false,
   };
-  const FLAGS = ['lossless', 'condLossless', 'dielLossless', 'extremeZ'];   // booleans; a missing flag means false
+  const FLAGS = ['lossless', 'condLossless', 'dielLossless', 'extremeZ', 'extremeLen'];   // booleans; a missing flag means false
   /** lossless (from v0.7.0 and earlier) means both; afterwards it is kept equal to condLossless && dielLossless. */
   function normalizeLoss(P) {
     if (P.lossless) { P.condLossless = true; P.dielLossless = true; }
@@ -32,6 +32,8 @@
   // Experimental "Allow extra low and high impedances" (params.extremeZ): ports, painted profile, stub
   // impedance and series R may go from 1 mohm (a short) to 1 Mohm (an open).
   const WIDE = [0.001, 1e6];
+  // Experimental "Allow very short and very long lines" (params.extremeLen): the length may go from 1 mm to 1000 mm.
+  const LEN_WIDE = [1 / 25.4, 1000 / 25.4];
   const ELEMENT = {
     types: ['C', 'L', 'R', 'stub', 'pad'],
     value: { C: [0.005, 1], L: [0.01, 2], R: [0.01, 25], pad: [0.1, 60] },     // pF, nH, ohm, dB
@@ -48,6 +50,8 @@
       ? { port: WIDE, prof: WIDE, stubZ: WIDE, R: WIDE }
       : { port: LIMITS.zTx, prof: Z_LIMITS, stubZ: ELEMENT.stubZ, R: ELEMENT.value.R };
   }
+  /** The length limits, in inches, that apply to a project, by its extremeLen flag. */
+  const lenLimits = (extremeLen) => extremeLen ? LEN_WIDE : LIMITS.lenIn;
   /** Impedance as stored: 1 mohm steps from 1 ohm up, four significant digits below 1 ohm. The engine uses the same rule. */
   const quantZ = (z) => z >= 1 ? Math.round(z * 1000) / 1000 : +z.toPrecision(4);
 
@@ -78,7 +82,7 @@
     const lim = limits(P.extremeZ);
     for (const k of Object.keys(DEFAULTS)) {
       if (FLAGS.includes(k)) continue;
-      const r = k === 'zTx' || k === 'zRx' ? lim.port : LIMITS[k];
+      const r = k === 'zTx' || k === 'zRx' ? lim.port : k === 'lenIn' ? lenLimits(P.extremeLen) : LIMITS[k];
       P[k] = num(src[k], r[0], r[1], DEFAULTS[k]);
     }
     const runs = obj.profile && Array.isArray(obj.profile.runs) ? obj.profile.runs : null;
@@ -140,7 +144,7 @@
     return { name: text(obj.name, 80), P, prof, elements, view, units, panels, example };
   }
 
-  const api = { FORMAT, FORMAT_VERSION, DEFAULTS, FLAGS, LIMITS, Z_LIMITS, WIDE, ELEMENT, PANELS, CATEGORIES, limits, quantZ, normalizeLoss, encodeProfile, parse };
+  const api = { FORMAT, FORMAT_VERSION, DEFAULTS, FLAGS, LIMITS, Z_LIMITS, WIDE, LEN_WIDE, ELEMENT, PANELS, CATEGORIES, limits, lenLimits, quantZ, normalizeLoss, encodeProfile, parse };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   else root.TDRProject = api;
 })(typeof window !== 'undefined' ? window : globalThis);

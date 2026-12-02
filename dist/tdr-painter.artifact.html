@@ -332,6 +332,8 @@ html.compact .card canvas { height: 160px; }
       <h2 class="exp">Experimental</h2>
       <label class="check"><input type="checkbox" id="optWide"> Allow extra low and high impedances</label>
       <p class="note">Tx and Rx, the painted profile, stub Z₀ and series R go from 1 mΩ (a short) to 1 MΩ (an open), and Rx gets Short and Open buttons. Saved with the project. Turning it off brings values back into the normal ranges; Undo restores them.</p>
+      <label class="check"><input type="checkbox" id="optLen"> Allow very short and very long lines</label>
+      <p class="note">Length goes from 1 mm to 1000 mm (0.04 to 39.4 in); normally it is 6.35 to 635 mm (0.25 to 25 in). The brush and the position steps scale with the line. A long line takes more sweep points and solves more slowly; a line shorter than the TDR’s resolution shows little in the TDR. Saved with the project. Turning it off brings the length back into the normal range; Undo restores it.</p>
     </section>
   </div>
   <div class="pstatus" id="projStatus" role="status" aria-live="polite"></div>
@@ -1080,9 +1082,9 @@ html.compact .card canvas { height: 160px; }
   const DEFAULTS = {
     lenIn: 2, z0: 50, Dk: 3.35, Df: 0.004, frefGHz: 12, dsLowHz: 1e3, dsHighHz: 1e12,
     condLoss: 0.4, condRefGHz: 10, rdc: 0.2, fmaxGHz: 50, nf: 1001,
-    zTx: 50, zRx: 50, beta: 4.2, lossless: false, condLossless: false, dielLossless: false, extremeZ: false,
+    zTx: 50, zRx: 50, beta: 4.2, lossless: false, condLossless: false, dielLossless: false, extremeZ: false, extremeLen: false,
   };
-  const FLAGS = ['lossless', 'condLossless', 'dielLossless', 'extremeZ'];   // booleans; a missing flag means false
+  const FLAGS = ['lossless', 'condLossless', 'dielLossless', 'extremeZ', 'extremeLen'];   // booleans; a missing flag means false
   /** lossless (from v0.7.0 and earlier) means both; afterwards it is kept equal to condLossless && dielLossless. */
   function normalizeLoss(P) {
     if (P.lossless) { P.condLossless = true; P.dielLossless = true; }
@@ -1099,6 +1101,8 @@ html.compact .card canvas { height: 160px; }
   // Experimental "Allow extra low and high impedances" (params.extremeZ): ports, painted profile, stub
   // impedance and series R may go from 1 mohm (a short) to 1 Mohm (an open).
   const WIDE = [0.001, 1e6];
+  // Experimental "Allow very short and very long lines" (params.extremeLen): the length may go from 1 mm to 1000 mm.
+  const LEN_WIDE = [1 / 25.4, 1000 / 25.4];
   const ELEMENT = {
     types: ['C', 'L', 'R', 'stub', 'pad'],
     value: { C: [0.005, 1], L: [0.01, 2], R: [0.01, 25], pad: [0.1, 60] },     // pF, nH, ohm, dB
@@ -1115,6 +1119,8 @@ html.compact .card canvas { height: 160px; }
       ? { port: WIDE, prof: WIDE, stubZ: WIDE, R: WIDE }
       : { port: LIMITS.zTx, prof: Z_LIMITS, stubZ: ELEMENT.stubZ, R: ELEMENT.value.R };
   }
+  /** The length limits, in inches, that apply to a project, by its extremeLen flag. */
+  const lenLimits = (extremeLen) => extremeLen ? LEN_WIDE : LIMITS.lenIn;
   /** Impedance as stored: 1 mohm steps from 1 ohm up, four significant digits below 1 ohm. The engine uses the same rule. */
   const quantZ = (z) => z >= 1 ? Math.round(z * 1000) / 1000 : +z.toPrecision(4);
 
@@ -1145,7 +1151,7 @@ html.compact .card canvas { height: 160px; }
     const lim = limits(P.extremeZ);
     for (const k of Object.keys(DEFAULTS)) {
       if (FLAGS.includes(k)) continue;
-      const r = k === 'zTx' || k === 'zRx' ? lim.port : LIMITS[k];
+      const r = k === 'zTx' || k === 'zRx' ? lim.port : k === 'lenIn' ? lenLimits(P.extremeLen) : LIMITS[k];
       P[k] = num(src[k], r[0], r[1], DEFAULTS[k]);
     }
     const runs = obj.profile && Array.isArray(obj.profile.runs) ? obj.profile.runs : null;
@@ -1207,7 +1213,7 @@ html.compact .card canvas { height: 160px; }
     return { name: text(obj.name, 80), P, prof, elements, view, units, panels, example };
   }
 
-  const api = { FORMAT, FORMAT_VERSION, DEFAULTS, FLAGS, LIMITS, Z_LIMITS, WIDE, ELEMENT, PANELS, CATEGORIES, limits, quantZ, normalizeLoss, encodeProfile, parse };
+  const api = { FORMAT, FORMAT_VERSION, DEFAULTS, FLAGS, LIMITS, Z_LIMITS, WIDE, LEN_WIDE, ELEMENT, PANELS, CATEGORIES, limits, lenLimits, quantZ, normalizeLoss, encodeProfile, parse };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   else root.TDRProject = api;
 })(typeof window !== 'undefined' ? window : globalThis);
@@ -1263,6 +1269,10 @@ html.compact .card canvas { height: 160px; }
   const cellX = (i) => (i + 0.5) / NS * state.P.lenIn;
   const idxOf = (x) => Math.max(0, Math.min(NS - 1, Math.floor(x / state.P.lenIn * NS)));
   const zlim = () => PJ.limits(!!state.P.extremeZ);
+  const lenLim = () => PJ.lenLimits(!!state.P.extremeLen);
+  // Positions along the line snap to 5 mil; on a line under 0.25 in (experimental) to 0.05 mil
+  const xQ = () => state.P.lenIn >= 0.25 ? 200 : 20000;
+  const snapX = (x) => Math.round(x * xQ()) / xQ();
   const clampZ = (z) => { const r = zlim().prof; return Math.max(r[0], Math.min(r[1], z)); };
   // blend a toward b by t: in ratios on a log axis, in ohms on a linear one
   const mixZ = (a, b, t) => state.zLog && a > 0 && b > 0 ? a * Math.pow(b / a, t) : a + (b - a) * t;
@@ -1534,7 +1544,7 @@ html.compact .card canvas { height: 160px; }
     const xstep = xtD.length > 1 ? xtD[1] - xtD[0] : 1;
     const nY = Math.max(3, Math.floor((F.y1 - F.y0) / 40));
     const yt = state.zLog ? logTicks(state.zMin, state.zMax, nY) : ticks(state.zMin, state.zMax, nY);
-    const xd = xstep >= 1 ? 0 : xstep >= 0.1 ? 1 : 2;
+    const xe = Math.floor(Math.log10(xstep) + 1e-9), xd = Math.max(0, -xe + (Math.abs(xstep / 10 ** xe - 2.5) < 1e-6 ? 1 : 0));   // decimals the tick step needs
     const compact = state.zLog || Math.max(Math.abs(state.zMin), Math.abs(state.zMax)) >= 1e4 || state.zMax - state.zMin < 0.2;
     grid(ctx, F, xt, yt, (v) => fmt(v * LU().f, xd), compact ? tickZ : 'auto');
     // axis titles
@@ -1865,7 +1875,7 @@ html.compact .card canvas { height: 160px; }
     const x = TF.xi(px), z = clampZ(TF.yi(py));
     if (state.drag) {
       const e = state.elems.find(e => e.id === state.drag.id);
-      if (e) { e.x = Math.round(Math.max(0, Math.min(state.P.lenIn, x - state.drag.off)) * 200) / 200; syncEditor(); schedule(); }
+      if (e) { e.x = Math.min(state.P.lenIn, snapX(Math.max(0, Math.min(state.P.lenIn, x - state.drag.off)))); syncEditor(); schedule(); }
       return;
     }
     if (state.painting) {
@@ -1958,7 +1968,7 @@ html.compact .card canvas { height: 160px; }
     const show = () => {
       const v = get();
       r.value = log ? Math.log10(v) : v;
-      n.value = log ? +(+v).toPrecision(4) : +(+v).toFixed(opts && opts.dec != null ? opts.dec : 4);
+      n.value = log ? +(+v).toPrecision(opts && opts.prec ? opts.prec(v) : 4) : +(+v).toFixed(opts && opts.dec != null ? opts.dec : 4);
     };
     let undoArmed = true;
     const apply = (v, fromSlider) => {
@@ -2010,7 +2020,7 @@ html.compact .card canvas { height: 160px; }
     const lf = LU().f, lu = LU().u, mm = metric();
     // placement settings every element shares: always the same row, in the same order
     html += '</div><div class="ed-common"><span class="label-sm">Placement</span><div class="ed-grid">' +
-      pairHTML('edX', 'Position', lu, 0, +(L * lf).toFixed(3), mm ? 0.1 : 0.005) + pairHTML('edCnt', 'Copies #', '', 1, 30, 1) +
+      pairHTML('edX', 'Position', lu, 0, +(L * lf).toFixed(L < 0.25 ? 5 : 3), (mm ? 0.1 : 0.005) * (L < 0.25 ? 0.01 : 1)) + pairHTML('edCnt', 'Copies #', '', 1, 30, 1) +
       pairHTML('edPitch', 'Copies pitch', lu, +(0.02 * lf).toFixed(3), +(1 * lf).toFixed(3), mm ? 0.1 : 0.005);
     html += '</div></div>';
     if (wide && (e.type === 'R' || e.type === 'stub')) html += '<p class="note exp-note"><span class="exp">* Experimental range: 1 mΩ to 1 MΩ.</span></p>';
@@ -2031,7 +2041,7 @@ html.compact .card canvas { height: 160px; }
       editorShows.push(bindPair('edZin', () => e.zIn, (v) => { e.zIn = v; floor(); }));
       editorShows.push(bindPair('edZout', () => e.zOut, (v) => { e.zOut = v; floor(); }));
     } else editorShows.push(bindPair('edVal', () => e.value, (v) => e.value = v));
-    editorShows.push(bindPair('edX', () => e.x * lf, (v) => e.x = v / lf));
+    editorShows.push(bindPair('edX', () => e.x * lf, (v) => e.x = v / lf, { dec: L < 0.25 ? 5 : 4 }));
     editorShows.push(bindPair('edCnt', () => e.count, (v) => e.count = Math.round(v)));
     editorShows.push(bindPair('edPitch', () => e.pitch * lf, (v) => e.pitch = v / lf));
     $('#edDel').addEventListener('click', () => { pushUndo(); state.elems = state.elems.filter(x => x.id !== e.id); state.selId = null; renderEditor(); schedule(); });
@@ -2059,7 +2069,7 @@ html.compact .card canvas { height: 160px; }
   // so the clone's chip sits next to its source instead of on top of it.
   function freeSpotNear(x0) {
     const L = state.P.lenIn;
-    let step = Math.max(0.05, L * 0.05);
+    let step = L >= 0.25 ? Math.max(0.05, L * 0.05) : L * 0.05;
     if (TF && state.chips && state.chips.length) {
       const pxPerIn = (TF.x1 - TF.x0) / (TF.xmax - TF.xmin);
       const widest = Math.max(...state.chips.map(c => c.x1 - c.x0));
@@ -2068,7 +2078,7 @@ html.compact .card canvas { height: 160px; }
     const taken = (x) => state.elems.some(e => Math.abs(e.x - x) < step * 0.95);
     for (let k = 1; k <= 40; k++) {
       const x = x0 + (k % 2 ? 1 : -1) * Math.ceil(k / 2) * step;
-      if (x >= 0 && x <= L && !taken(x)) return Math.round(x * 200) / 200;
+      if (x >= 0 && x <= L && !taken(x)) return snapX(x);
     }
     return x0;
   }
@@ -2122,7 +2132,7 @@ html.compact .card canvas { height: 160px; }
     let x = L / 2;
     const taken = (x) => state.elems.some(e => Math.abs(e.x - x) < L * 0.04);
     for (let k = 1; k < 12 && taken(x); k++) x = L / 2 + (k % 2 ? 1 : -1) * Math.ceil(k / 2) * L * 0.08;
-    const e = el(b.dataset.add, Math.round(x * 200) / 200);
+    const e = el(b.dataset.add, snapX(x));
     state.elems.push(e); state.selId = e.id;
     renderEditor(); schedule();
   }));
@@ -2144,7 +2154,16 @@ html.compact .card canvas { height: 160px; }
     syncBrush(); schedule(true);
   }));
   syncBrush();
-  const syncBrushOut = () => { $('#brushOut').textContent = smallTxt(state.brushMil / 1000); };
+  const syncBrushOut = () => { const m = state.brushMil; $('#brushOut').textContent = m >= 5 ? smallTxt(m / 1000) : metric() ? (m * 0.0254).toFixed(3) + ' mm' : m + ' mil'; };
+  /** The brush slider is 5 to 400 mil. Outside the normal lengths (experimental) it follows the line: steps of 0.5 mil
+   *  from 0.5 mil on a line under 0.25 in, and up to a tenth of the line on one over 25 in. */
+  function syncBrushRange() {
+    const br = $('#brush'), L = state.P.lenIn, lo = L < 0.25 ? 0.5 : 5, hi = L > 25 ? Math.round(L * 100 / 50) * 50 : 400;
+    if (+br.min === lo && +br.max === hi) return;
+    br.min = lo; br.step = lo; br.max = hi;
+    state.brushMil = Math.max(lo, Math.min(hi, state.brushMil));
+    br.value = state.brushMil; syncBrushOut();
+  }
   $('#brush').addEventListener('input', (ev) => { state.brushMil = +ev.target.value; syncBrushOut(); });
   // Shift + scroll over the plot sizes the brush: up grows it, down shrinks it, about 15 % a notch on the slider's steps.
   // With Shift held some browsers report the wheel on the x axis. A wheel notch is one step; a trackpad's small
@@ -2244,13 +2263,15 @@ html.compact .card canvas { height: 160px; }
       { k: 'beta', label: 'Kaiser β', unit: '', min: 0, max: 14, step: 0.1 },
     ] },
   ];
-  let railShows = [], railWide = null;
+  let railShows = [], railWide = null;   // railWide: the experimental flags the rail was built for
+  const railKey = () => `${!!state.P.extremeZ}|${!!state.P.extremeLen}`;
   const EXP_MARK = ' <span class="exp" title="Experimental range">*</span>';   // marks controls the experimental range widens
   const isPort = (k) => k === 'zTx' || k === 'zRx';
   function buildRail() {
     const rail = $('#rail');
-    const wide = railWide = !!state.P.extremeZ;
-    const portLim = zlim().port;
+    const wide = !!state.P.extremeZ, wideLen = !!state.P.extremeLen;
+    railWide = railKey();
+    const portLim = zlim().port, lenL = lenLim();
     railShows = [];
     const order = state.panelOrder;
     const head = (key, title) => {
@@ -2276,9 +2297,11 @@ html.compact .card canvas { height: 160px; }
       g.items.forEach(it => {
         const um = metric() && it.m;          // metric display: unit, factor and step
         html += wide && isPort(it.k) ? pairHTML('p_' + it.k, it.label + EXP_MARK, it.unit, portLim[0], portLim[1], it.step, true)
+          : wideLen && it.k === 'lenIn' ? pairHTML('p_lenIn', it.label + EXP_MARK, um ? it.m.unit : it.unit, +(lenL[0] * (um ? it.m.f : 1)).toPrecision(4), +(lenL[1] * (um ? it.m.f : 1)).toPrecision(4), it.step, true)
           : um ? pairHTML('p_' + it.k, it.label, it.m.unit, +(it.min * it.m.f).toPrecision(6), +(it.max * it.m.f).toPrecision(6), it.m.step, false, it.tip)
           : pairHTML('p_' + it.k, it.label, it.unit, it.min, it.max, it.step, false, it.tip);
       });
+      if (g.master && wideLen) html += `<p class="note exp-note"><span class="exp">* Experimental range: 1 mm to 1000 mm.</span></p>`;
       if (g.master) html += `<label class="check"><input type="checkbox" id="p_lossless"> Lossless transmission line (no conductor or dielectric loss)</label>`;
       if (g.title === 'Ports' && wide) html += `<div class="inline quick" role="group" aria-label="Set the Rx termination"><span class="note">Rx</span>` +
         `<button id="rxShort" title="Rx = 1 mΩ: a short, like a probe landed on the short standard">Short</button>` +
@@ -2298,8 +2321,8 @@ html.compact .card canvas { height: 160px; }
         const old = state.P[it.k];
         state.P[it.k] = v * sc / uf;
         if (it.k === 'z0') { const d = v - old; for (let i = 0; i < NS; i++) state.prof[i] = clampZ(state.prof[i] + d); if (state.zLog) autoRange(false); else { state.zMin += d; state.zMax += d; } syncRange(); }
-        if (it.k === 'lenIn') { for (const e of state.elems) e.x = Math.min(e.x, state.P.lenIn); renderEditor(); }
-      }, { noUndo: true, after: () => { if (g.key === 'diel') syncMaterial(); syncEditor(); schedule(); } }));
+        if (it.k === 'lenIn') { const r = lenLim(); state.P.lenIn = Math.max(r[0], Math.min(r[1], state.P.lenIn)); for (const e of state.elems) e.x = Math.min(e.x, state.P.lenIn); syncBrushRange(); renderEditor(); }
+      }, { noUndo: true, prec: it.k === 'lenIn' ? (v) => v < 0.1 ? 3 : 4 : null, after: () => { if (g.key === 'diel') syncMaterial(); syncEditor(); schedule(); } }));
     }));
     railShows.push(syncMaterial);
     $('#matSel').addEventListener('change', (ev) => {
@@ -2457,14 +2480,31 @@ html.compact .card canvas { height: 160px; }
     $('#optCompact').checked = document.documentElement.classList.contains('compact');
     document.querySelectorAll('[data-units]').forEach(b => b.setAttribute('aria-pressed', b.dataset.units === state.units ? 'true' : 'false'));
     $('#optWide').checked = !!state.P.extremeZ;
-    $('#gearDot').hidden = !state.P.extremeZ;
-    gearBtn.title = state.P.extremeZ ? 'Settings (experimental impedance range is on)' : 'Settings: units, experimental options';
+    $('#optLen').checked = !!state.P.extremeLen;
+    const expOn = [state.P.extremeZ && 'impedance range', state.P.extremeLen && 'length range'].filter(Boolean);
+    $('#gearDot').hidden = !expOn.length;
+    gearBtn.title = expOn.length ? `Settings (experimental ${expOn.join(' and ')} ${expOn.length > 1 ? 'are' : 'is'} on)` : 'Settings: units, experimental options';
   }
   gearBtn.addEventListener('click', () => openGear(gearPanel.hidden));
   document.addEventListener('pointerdown', (ev) => { if (!gearPanel.hidden && !gearPanel.contains(ev.target) && !gearBtn.contains(ev.target)) openGear(false); });
   document.addEventListener('keydown', (ev) => { if (ev.key === 'Escape' && !gearPanel.hidden) { openGear(false); gearBtn.focus(); } });
   window.addEventListener('resize', () => { if (!gearPanel.hidden) placeGear(); });
   $('#optWide').addEventListener('change', (ev) => setWide(ev.target.checked));
+  $('#optLen').addEventListener('change', (ev) => setWideLen(ev.target.checked));
+  function setWideLen(on) {
+    if (on === !!state.P.extremeLen) return;
+    pushUndo(true);
+    const was = state.P.lenIn;
+    state.P.extremeLen = on;
+    if (!on) {
+      const r = lenLim();
+      state.P.lenIn = Math.max(r[0], Math.min(r[1], was));
+      for (const e of state.elems) e.x = Math.min(e.x, state.P.lenIn);
+    }
+    buildRail(); syncBrushRange(); renderEditor(); syncGear(); schedule();
+    projStatus(on ? 'Very short and very long lines are on: the length goes from 1 mm to 1000 mm.'
+      : state.P.lenIn !== was ? 'Back to the normal length range. The length was brought back in; Undo restores it.' : 'Back to the normal length range.');
+  }
   function setWide(on) {
     if (on === !!state.P.extremeZ) return;
     pushUndo(true);
@@ -2533,7 +2573,8 @@ html.compact .card canvas { height: 160px; }
   const parseProject = (obj) => PJ.parse(obj, NS);   // validates and clamps; a project file is untrusted input
 
   function refreshControls() {
-    if (railWide !== !!state.P.extremeZ) buildRail();
+    if (railWide !== railKey()) buildRail();
+    syncBrushRange();
     railShows.forEach(f => f());
     syncGear();
     syncLoss();

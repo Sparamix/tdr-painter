@@ -18,7 +18,7 @@ A typical project is about 4.5 KB as JSON and under 1 KB as `.tdrp`.
     "lenIn": 2, "z0": 50, "Dk": 3.35, "Df": 0.004, "frefGHz": 12, "dsLowHz": 1000, "dsHighHz": 1e12,
     "condLoss": 0.4, "condRefGHz": 10, "rdc": 0.2, "fmaxGHz": 50, "nf": 1001,
     "zTx": 50, "zRx": 50, "beta": 4.2,
-    "lossless": false, "condLossless": false, "dielLossless": false, "extremeZ": false
+    "lossless": false, "condLossless": false, "dielLossless": false, "extremeZ": false, "extremeLen": false
   },
   "profile":  { "cells": 500, "runs": [[50, 230], [49.2, 1], "..."] },
   "elements": [
@@ -37,7 +37,7 @@ Lengths are always stored in inches, frequencies in GHz or Hz as the key says, i
 
 | Key | Meaning | Range |
 | --- | --- | --- |
-| `lenIn` | Line length, in | 0.25 to 25 |
+| `lenIn` | Line length, in | 0.25 to 25 (1 mm to 1000 mm, which is 0.03937 to 39.37 in, with `extremeLen`) |
 | `z0` | Line Z₀, Ω (the level Reset profile returns to) | 20 to 120 |
 | `Dk`, `Df`, `frefGHz` | Djordjevic-Sarkar anchor point | Dk 1 to 6, Df 0 to 0.03, f_ref 0.1 to 60 GHz |
 | `dsLowHz`, `dsHighHz` | Djordjevic-Sarkar corner frequencies f₁, f₂ | 10 Hz to 1 MHz, 100 GHz to 10 THz |
@@ -49,6 +49,7 @@ Lengths are always stored in inches, frequencies in GHz or Hz as the key says, i
 | `condLossless`, `dielLossless` | Turn off conductor or dielectric loss | |
 | `lossless` | Kept equal to `condLossless && dielLossless`. Files from v0.7.0 and earlier have only this flag, and `true` there means both. | |
 | `extremeZ` | Experimental range: ports, painted profile, stub Z₀ and series R from 1 mΩ to 1 MΩ | |
+| `extremeLen` | Experimental range: line length from 1 mm to 1000 mm | |
 
 ### `profile`
 

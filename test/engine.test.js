@@ -389,6 +389,38 @@ const db = (r, i) => 20 * Math.log10(mag(r, i));
     Math.tan(2 * Math.PI * E.stub3dBHz(45, 50, lenM, v, false) * lenM / v), 1.8, 1e-12);
 }
 
+// 11i) Experimental length range (params.extremeLen): 1 mm to 1000 mm. Parser limits; a 1000 mm line gets enough
+//      sweep points that its TDR does not wrap; a 1 mm lossless line is a pure delay.
+{
+  const ok = (name, cond, detail) => { if (!cond) fails++; console.log(`${cond ? 'PASS' : 'FAIL'}  ${name}${cond ? '' : '  ' + detail}`); };
+  const PJ = require(path.join(__dirname, '..', 'src', 'project.js'));
+  const len = (params) => PJ.parse({ format: PJ.FORMAT, formatVersion: 1, params, profile: { cells: 500, runs: [[50, 500]] }, elements: [{ type: 'C', x: 30, value: 0.1 }] }, 500);
+  const mm = (x) => x / 25.4;
+  ok('normal: 0.05 in is brought up to 0.25 in', len({ lenIn: 0.05 }).P.lenIn === 0.25);
+  ok('normal: 39 in is brought down to 25 in', len({ lenIn: 39 }).P.lenIn === 25);
+  ok('extremeLen: 0.05 in and 39 in are kept', len({ lenIn: 0.05, extremeLen: true }).P.lenIn === 0.05 && len({ lenIn: 39, extremeLen: true }).P.lenIn === 39);
+  ok('extremeLen: limits are 1 mm and 1000 mm', len({ lenIn: 0.001, extremeLen: true }).P.lenIn === mm(1) && len({ lenIn: 100, extremeLen: true }).P.lenIn === mm(1000));
+  ok('extremeLen: an element stays on the line', len({ lenIn: 0.05, extremeLen: true }).elements[0].x === 0.05 && len({ lenIn: 39, extremeLen: true }).elements[0].x === 30);
+  check('sweep points: 1000 mm, Dk 3.35, 50 GHz', E.prepare({ ...base, lenIn: mm(1000) }).nf, 1301, 0);
+  check('sweep points: 1000 mm, Dk 6, 110 GHz', E.prepare({ ...base, lenIn: mm(1000), Dk: 6, fmaxGHz: 110 }).nf, 3801, 0);
+  {
+    const P = { ...base, lenIn: mm(1000), lossless: true, condLossless: true, dielLossless: true, zRx: 60 };
+    const prep = E.prepare(P), s = E.solve(prep, E.buildCascade(flat(50), [], P));
+    const T = P.lenIn * E.IN / prep.vRef, r = E.tdr(prep, s.s11r, s.s11i, 2.3 * T);
+    let before = 0, after = 0, n = 0;
+    for (let i = 0; i < r.t.length; i++) { if (r.t[i] > 0.1 * T && r.t[i] < 1.9 * T) before = Math.max(before, Math.abs(r.rho[i])); if (r.t[i] > 2.1 * T && r.t[i] < 2.25 * T) { after += r.rho[i]; n++; } }
+    check('1000 mm line: TDR flat before the far end (max |rho|)', before, 0, 1e-3);   // the window's ripple ahead of the edge is 1e-5
+    check('1000 mm line: 60 ohm Rx seen after one round trip (rho)', after / n, 10 / 110, 1e-3);
+  }
+  {
+    const P = { ...base, lenIn: mm(1), lossless: true, condLossless: true, dielLossless: true };
+    const prep = E.prepare(P), s = E.solve(prep, E.buildCascade(flat(50), [], P)), k = prep.nf - 1;
+    check('1 mm lossless line: |S21| at f_max', Math.hypot(s.s21r[k], s.s21i[k]), 1, 1e-12);
+    check('1 mm lossless line: phase of S21 at f_max is -beta l (rad)', Math.atan2(s.s21i[k], s.s21r[k]), -2 * Math.PI * prep.f[k] * 1e-3 * Math.sqrt(P.Dk) / E.C0, 1e-9);
+    check('1 mm lossless line: |S11| at f_max', Math.hypot(s.s11r[k], s.s11i[k]), 0, 1e-12);
+  }
+}
+
 // 11g) Side-panel order from the view: known names once, missing ones appended in the default order
 {
   const PJ = require(path.join(__dirname, '..', 'src', 'project.js'));

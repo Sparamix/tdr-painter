@@ -267,6 +267,40 @@ async def main():
         check("Undo takes a material pick back", m[0] == "custom" and m[1:4] == [4.1, 0.025, 10], m)
         await pg.select_option("#matSel", "meg6")
 
+        # ---- experimental length range: 1 mm to 1000 mm ----
+        ln = "[__tdrState.P.lenIn, __tdrState.P.extremeLen, document.querySelector('#p_lenInN').min, document.querySelector('#p_lenInN').max, +document.querySelector('#brush').min, +document.querySelector('#brush').max]"
+        await pg.select_option("#preset", label="Clean 50 Ω line")
+        await pg.fill("#p_lenInN", "100"); await pg.press("#p_lenInN", "Enter")
+        check("normal range: length stops at 25 in", (await st(ln))[:4] == [25, False, "0.25", "25"])
+        await pg.click("#gear"); await pg.check("#optLen"); await pg.keyboard.press("Escape")
+        v = await st(ln)
+        check("Allow very short and very long lines: the Length box takes 1 mm to 1000 mm", v[1] is True and v[2:4] == ["0.03937", "39.37"]
+              and "1 mm to 1000 mm" in await pg.inner_text("[data-panel=line]") and not await pg.is_hidden("#gearDot"), v)
+        await pg.fill("#p_lenInN", "39.37"); await pg.press("#p_lenInN", "Enter")
+        await pg.wait_for_timeout(250)
+        v = await st(ln)
+        check("a 1000 mm line solves without an error, and the brush goes up to a tenth of the line",
+              abs(v[0] - 39.37) < 1e-9 and v[4:] == [5, 3950] and await st("__tdrState.elems.length === 0") and len(errors) == 0, [v, errors[:2]])
+        await pg.fill("#p_lenInN", "0.001"); await pg.press("#p_lenInN", "Enter")
+        await pg.wait_for_timeout(250)
+        v = await st(ln)
+        check("a 1 mm line: length held at 1 mm, brush from 0.5 mil", abs(v[0] - 1 / 25.4) < 1e-12 and v[4:] == [0.5, 400] and await pg.input_value("#p_lenInN") == "0.0394", v)
+        await pg.click("[data-add=C]")
+        xs = await st("[__tdrState.elems[0].x, +document.querySelector('#edXN').step]")
+        check("on a 1 mm line an element lands mid-line, on 0.05 mil steps", abs(xs[0] - 0.01970) < 1e-9 and xs[1] == 0.00005, xs)
+        await pg.click("#edDel")
+        await pg.click("#gear"); await pg.click("[data-units=metric]"); await pg.keyboard.press("Escape")
+        mmv = await st("[document.querySelector('#p_lenInN').min, document.querySelector('#p_lenInN').max, document.querySelector('#p_lenInN').value]")
+        check("in millimeters the Length box runs from 1 to 1000 and shows 1", mmv == ["1", "1000", "1"], mmv)
+        await pg.click("#gear"); await pg.click("[data-units=imperial]"); await pg.keyboard.press("Escape")
+        await pg.click("#gear"); await pg.uncheck("#optLen"); await pg.keyboard.press("Escape")
+        v = await st(ln)
+        check("turning it off brings the length back to 0.25 in and the brush to 5 to 400 mil", v == [0.25, False, "0.25", "25", 5, 400], v)
+        await pg.click("#undo")
+        check("Undo restores the 1 mm line", (await st(ln))[1] is True and abs((await st(ln))[0] - 1 / 25.4) < 1e-12)
+        await pg.select_option("#preset", label="Clean 50 Ω line")
+        check("an example without the flag turns the option off", (await st(ln))[:2] == [2, False] and await pg.is_hidden("#gearDot"))
+
         # ---- Shift + scroll over the plot sizes the brush ----
         brush = "[__tdrState.brushMil, +document.querySelector('#brush').value]"
         await pg.click("[data-tool=push]")
