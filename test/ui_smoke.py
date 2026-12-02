@@ -325,7 +325,8 @@ async def main():
         await pg.mouse.move(cv["x"] + cv["width"] * 0.55, cv["y"] + cv["height"] * 0.3, steps=4); await pg.mouse.up()
         check("painting works on 250 cells", await st("__tdrState.prof.length === 250 && new Set(__tdrState.prof).size > 3") and len(errors) == 0, errors[:2])
         await pg.click("#undo"); await pg.click("#undo")
-        check("Undo goes back to the 1000 cells", await st(cells) == [1000, "1000", False] and await st(mid) == s500)
+        await pg.wait_for_timeout(200)   # the readout is redrawn on the next frame
+        check("Undo goes back to the 1000 cells", await st(cells) == [1000, "1000", False] and await st(mid) == s500, [await st(cells), await st(mid), s500])
         tmp.write_text(json.dumps(hi_doc))
         await pg.select_option("#preset", label="Clean 50 Ω line")
         check("an example opens on 500 cells again", await st(cells) == [500, "500", True])
