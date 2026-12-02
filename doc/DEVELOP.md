@@ -31,3 +31,23 @@ npm run validate                 # optional: the validation suite and report (pi
 `dist/` is committed, and CI fails if it differs from a fresh build, so run `npm run build` (or `npm test`, which
 builds first) before you commit. The page must stay offline and dependency-free: no network requests, no browser
 storage, no external scripts or fonts; `test/privacy.test.js` enforces it.
+
+
+## Versions and releases
+
+Not every commit is a release. A change is described in [`CHANGELOG.md`](../CHANGELOG.md) under `## Unreleased` and
+waits there; the version number moves only when a release is made.
+
+To release:
+
+1. Rename `## Unreleased` in the changelog to `## X.Y.Z (date)`.
+2. Set the version in `package.json`, `CITATION.cff` (with `date-released`), the README's Citing line and the
+   example in `doc/FILE_FORMAT.md`.
+3. Run `node tools/make-examples.js` and `npm test`, commit, and tag the commit `vX.Y.Z`.
+4. Push the branch and the tag.
+
+The tag does the rest: [`.github/workflows/release.yml`](../.github/workflows/release.yml) builds and tests the
+tagged commit and publishes a GitHub Release, with the changelog section as its notes and the page attached as
+`tdr-painter-X.Y.Z.html`. The notes can be edited on GitHub afterwards; a rerun replaces the file and leaves them
+alone. For a tag that is already on GitHub, run the workflow by hand: Actions, "release", Run workflow, and give
+the tag. GitHub starts nothing when more than three tags arrive in one push, so push releases one at a time.

@@ -1,0 +1,62 @@
+name: release
+# Publishes a GitHub Release for a version tag: the tag's CHANGELOG.md section as the notes and the
+# page as one file, tdr-painter-X.Y.Z.html.
+# Runs when a tag vX.Y.Z is pushed. For a tag that is already on GitHub, run it by hand:
+# Actions > release > Run workflow, and give the tag.
+on:
+  push:
+    tags: ['v*']
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: 'Existing tag to release, for example v0.8.20'
+        required: true
+        type: string
+permissions:
+  contents: write   # creating a release needs it; nothing else is granted
+concurrency:
+  group: release-${{ github.event.inputs.tag || github.ref_name }}
+  cancel-in-progress: false
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    env:
+      TAG: ${{ github.event.inputs.tag || github.ref_name }}
+    steps:
+      - name: The tag is a version
+        run: |
+          [[ "$TAG" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]] || { echo "::error::'$TAG' is not a version tag like v1.2.3"; exit 1; }
+          echo "VERSION=${TAG#v}" >> "$GITHUB_ENV"
+      - uses: actions/checkout@v7
+        with:
+          ref: refs/tags/${{ github.event.inputs.tag || github.ref_name }}
+          persist-credentials: false
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+      - name: The tag matches package.json
+        run: |
+          PKG=$(node -p "require('./package.json').version")
+          [ "$PKG" = "$VERSION" ] || { echo "::error::tag $TAG, but package.json says $PKG"; exit 1; }
+      - name: Build and test
+        run: npm test
+      - name: Committed build is up to date
+        run: git diff --exit-code -- dist/ || { echo "::error::dist/ differs from a fresh build at $TAG"; exit 1; }
+      - name: Release notes from the changelog
+        run: |
+          awk -v v="$VERSION" '/^## /{ if (on) exit; on = ($2 == v); next } on' CHANGELOG.md | sed -e '/./,$!d' > notes.md
+          [ -s notes.md ] || { echo "::error::CHANGELOG.md has no section '## $VERSION'"; exit 1; }
+          printf '\n---\n**Run it.** Online: https://sparamix.github.io/tdr-painter/ (the current build). Offline: download `tdr-painter-%s.html` below and open it in your browser. It is one self-contained page and needs no network; the same file is `dist/index.html` in the source ZIP.\n' "$VERSION" >> notes.md
+          cat notes.md
+      - name: Publish
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          cp dist/index.html "tdr-painter-$VERSION.html"
+          if gh release view "$TAG" > /dev/null 2>&1; then
+            # The release exists: refresh the file and leave its notes alone, they may have been edited by hand.
+            gh release upload "$TAG" "tdr-painter-$VERSION.html" --clobber
+          else
+            gh release create "$TAG" "tdr-painter-$VERSION.html" --verify-tag --title "TDR Painter $VERSION" --notes-file notes.md
+          fi

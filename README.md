@@ -34,8 +34,9 @@ insertion loss, and where that picture stops being enough.
 
 - **Online:** open **[sparamix.github.io/tdr-painter](https://sparamix.github.io/tdr-painter/)** in your browser.
   Nothing to install.
-- **Offline:** download the ZIP of the latest [release](https://github.com/Sparamix/tdr-painter/releases), unzip it
-  and open `dist/index.html` in your browser. The page is one self-contained file and needs no network.
+- **Offline:** open the latest [release](https://github.com/Sparamix/tdr-painter/releases/latest), download the
+  `.html` file attached to it and open it in your browser. The page is one self-contained file and needs no network.
+  The same file is `dist/index.html` in the release's source ZIP.
 
 Releases are numbered 0.8.x. The number is not a countdown to 1.0: each release is meant to be used as it is. The
 [changelog](CHANGELOG.md) says what changed, the [roadmap](ROADMAP.md) what may come next.
