@@ -319,6 +319,9 @@ async def main():
         # the experimental-range star is markup in the label; it must not leak into the number box's attributes
         box = await st("(() => { const n = document.querySelector('#edZN'); return [n.getAttribute('aria-label'), n.closest('.pair').innerText, document.querySelector('#p_zTxN').getAttribute('aria-label')]; })()")
         check("experimental range: number boxes keep a plain aria-label and no stray text", '<' not in box[0] and '<' not in box[2] and '">' not in box[1], box)
+        lab = await st("(() => { const l = document.querySelector('label[for=edZ]'); return [l.innerText, l.title]; })()")
+        check("the stub's impedance is labelled Stub Z₀ impedance, with a tooltip saying whose it is",
+              lab[0].startswith("Stub Z₀ impedance") and "own transmission line" in lab[1], lab)
         await pg.uncheck("#edEn")
         check("Enabled unticked: the stub stays but leaves the circuit",
               await st("__tdrState.elems.find(e => e.id === __tdrState.selId).enabled") is False)
