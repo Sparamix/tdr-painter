@@ -55,6 +55,8 @@ Lengths are always stored in inches, frequencies in GHz or Hz as the key says, i
 
 500 cells along the line, run-length encoded as `[impedance in Ω, number of cells]`. The painted range is 5 to 200 Ω, or 1 mΩ to 1 MΩ with `extremeZ`.
 
+`cells` is the number of cells the runs add up to. With 500, or with any number other than those below, the page works on 500 cells and resamples the runs to that. Two other counts are an experimental option, set in Settings: 250 (Lite) and 1000 (High). A file whose `cells` is 250 or 1000 opens on that many cells.
+
 ### `elements`
 
 Every element has `type`, a position `x` in inches, `count` copies (1 to 30) at `pitch` inches (0.02 to 1), `locked` (default false) and `enabled` (default true; a disabled element stays in the project but is left out of the cascade).

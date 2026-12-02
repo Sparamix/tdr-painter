@@ -213,6 +213,7 @@ details.notes code { font-family: var(--font-data); font-size: 12px; }
 .gearpanel h2 { margin: 0; font-size: 11.5px; letter-spacing: 0.06em; text-transform: uppercase; color: var(--fg-3); font-weight: 600; }
 .gearpanel .note { font-size: 12px; color: var(--fg-3); margin: 0 0 0 24px; }
 .gearpanel .check { color: var(--fg); }
+.gearpanel .cellrow { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 12px; }
 .exp { color: var(--refl); }
 .exp-note { margin: 4px 0 0; font-size: 12px; }
 .quick { gap: 6px; }
@@ -305,7 +306,14 @@ html.compact .card canvas { height: 160px; }
       <label class="check"><input type="checkbox" id="optWide"> Allow extra low and high impedances</label>
       <p class="note">Tx and Rx, the painted profile, stub Z₀ and series R go from 1 mΩ (a short) to 1 MΩ (an open), and Rx gets Short and Open buttons. Saved with the project. Turning it off brings values back into the normal ranges; Undo restores them.</p>
       <label class="check"><input type="checkbox" id="optLen"> Allow very short and very long lines</label>
-      <p class="note">Length goes from 1 mm to 1000 mm (0.04 to 39.4 in); normally it is 6.35 to 635 mm (0.25 to 25 in). The brush and the position steps scale with the line. A long line takes more sweep points and solves more slowly; a line shorter than the TDR’s resolution shows little in the TDR. Saved with the project. Turning it off brings the length back into the normal range; Undo restores it.</p>
+      <p class="note">Length from 1 mm to 1000 mm (0.04 to 39.4 in), where it is normally 6.35 to 635 mm. The brush and the position steps follow the line. Long lines solve more slowly; a line shorter than the TDR’s resolution shows little in the TDR. Saved with the project. Turning it off brings the length back in range; Undo restores it.</p>
+      <div class="cellrow"><span class="check" id="cellsL">Cells along the line</span>
+        <div class="seg" role="group" aria-labelledby="cellsL" id="cellSeg">
+          <button data-cells="250" aria-pressed="false" title="Half as many cells, each twice as long: about half the solve time">Lite: 250</button>
+          <button data-cells="500" aria-pressed="true">Default: 500</button>
+          <button data-cells="1000" aria-pressed="false" title="Twice as many cells, each half as long: about twice the solve time">High: 1000</button>
+        </div></div>
+      <p class="note">A cell is the finest detail you can paint, and a dropped-in element sits on the nearest cell edge. High suits a long line; Lite solves faster. Going up splits each cell and changes nothing; going down merges neighbours, and Undo restores them. Saved with the project.</p>
     </section>
   </div>
   <div class="pstatus" id="projStatus" role="status" aria-live="polite"></div>
@@ -422,7 +430,8 @@ html.compact .card canvas { height: 160px; }
   'use strict';
   const E = window.TDREngine;
   const IN = E.IN, C0 = E.C0;
-  const NS = 500;
+  const NS0 = 500;   // cells along the line; Settings > Experimental can halve or double it
+  let NS = NS0;
   const $ = (s) => document.querySelector(s);
 
   const PJ = window.TDRProject;
@@ -468,6 +477,8 @@ html.compact .card canvas { height: 160px; }
   const lenTxt = (inch, dec) => (inch * LU().f).toFixed(dec != null ? dec : LU().dec) + ' ' + LU().u;
   // small lengths: mil, or mm
   const smallTxt = (inch, sep) => metric() ? +(inch * 25.4).toFixed(2) + (sep ?? ' ') + 'mm' : +(inch * 1000).toFixed(0) + (sep ?? ' ') + 'mil';
+  // a cell's length: three significant digits, since it can be a fraction of a mil
+  const cellTxt = (inch) => metric() ? +(inch * 25.4).toPrecision(3) + ' mm' : +(inch * 1000).toPrecision(3) + ' mil';
   /** Compact axis label: 1m, 20m, 0.5, 50, 2k, 1M. */
   function tickZ(v) {
     const a = Math.abs(v);
@@ -509,7 +520,7 @@ html.compact .card canvas { height: 160px; }
     const ex = EXAMPLES[k];
     if (!ex) return;
     let p;
-    try { p = PJ.parse(ex, NS); } catch (e) { projStatus(`Example “${ex.name}” could not be loaded: ${e.message}`, true); return; }
+    try { p = PJ.parse(ex, NS0); } catch (e) { projStatus(`Example “${ex.name}” could not be loaded: ${e.message}`, true); return; }
     applyProject(p, p.name);
     sel.value = String(k);
     showExampleNote(p);
@@ -534,7 +545,7 @@ html.compact .card canvas { height: 160px; }
   }
   function undo() {
     const u = state.undo.pop(); if (!u) return;
-    state.prof = u.prof; state.elems = JSON.parse(u.elems); state.selId = u.selId;
+    state.prof = u.prof; NS = state.prof.length; state.elems = JSON.parse(u.elems); state.selId = u.selId;
     state.nextId = Math.max(state.nextId, ...state.elems.map(e => e.id + 1));
     if (u.P) { state.P = u.P; state.zMin = u.zr[0]; state.zMax = u.zr[1]; state.zLog = u.zLog; state.projectName = u.name; refreshControls(); return; }
     renderEditor(); schedule();
@@ -984,6 +995,7 @@ html.compact .card canvas { height: 160px; }
     const zEnd = R.tz[R.tz.length - 1];
     let html = `<span>Rise <b>${(riseT * 1e12).toFixed(1)} ps</b> (Kaiser β ${P.beta})</span>` +
       `<span>Resolution ≈ <b>${smallTxt(res / 1000)}</b></span>` +
+      (NS !== NS0 || P.extremeLen ? `<span>Cell <b>${cellTxt(P.lenIn / NS)}</b></span>` : '') +
       `<span>Line delay <b>${(delay * 1e12).toFixed(0)} ps</b></span>` +
       `<span>Late level <b>${fmtZ(zEnd)}</b></span>`;
     if (state.hover && TF) {
@@ -1657,7 +1669,8 @@ html.compact .card canvas { height: 160px; }
     document.querySelectorAll('[data-units]').forEach(b => b.setAttribute('aria-pressed', b.dataset.units === state.units ? 'true' : 'false'));
     $('#optWide').checked = !!state.P.extremeZ;
     $('#optLen').checked = !!state.P.extremeLen;
-    const expOn = [state.P.extremeZ && 'impedance range', state.P.extremeLen && 'length range'].filter(Boolean);
+    document.querySelectorAll('[data-cells]').forEach(b => b.setAttribute('aria-pressed', +b.dataset.cells === NS ? 'true' : 'false'));
+    const expOn = [state.P.extremeZ && 'impedance range', state.P.extremeLen && 'length range', NS !== NS0 && 'cell count'].filter(Boolean);
     $('#gearDot').hidden = !expOn.length;
     gearBtn.title = expOn.length ? `Settings (experimental ${expOn.join(' and ')} ${expOn.length > 1 ? 'are' : 'is'} on)` : 'Settings: units, experimental options';
   }
@@ -1667,6 +1680,16 @@ html.compact .card canvas { height: 160px; }
   window.addEventListener('resize', () => { if (!gearPanel.hidden) placeGear(); });
   $('#optWide').addEventListener('change', (ev) => setWide(ev.target.checked));
   $('#optLen').addEventListener('change', (ev) => setWideLen(ev.target.checked));
+  document.querySelectorAll('[data-cells]').forEach(b => b.addEventListener('click', () => setCells(+b.dataset.cells)));
+  function setCells(n) {
+    if (n === NS || !PJ.CELLS.includes(n)) return;
+    pushUndo(true);
+    const down = n < NS;
+    state.prof = PJ.resample(state.prof, n); NS = n;
+    for (let i = 0; i < NS; i++) state.prof[i] = clampZ(state.prof[i]);
+    syncGear(); schedule();
+    projStatus(`${n} cells along the line, each ${cellTxt(state.P.lenIn / n)} long. ` + (n === NS0 ? 'This is the default.' : down ? 'Neighbouring cells were merged; Undo restores them.' : 'Each cell was split; the circuit is the same.'));
+  }
   function setWideLen(on) {
     if (on === !!state.P.extremeLen) return;
     pushUndo(true);
@@ -1746,7 +1769,7 @@ html.compact .card canvas { height: 160px; }
     };
   }
 
-  const parseProject = (obj) => PJ.parse(obj, NS);   // validates and clamps; a project file is untrusted input
+  const parseProject = (obj) => PJ.parse(obj, NS0);   // validates and clamps; a project file is untrusted input. Comes back on 500 cells, or on the 250 or 1000 the file asks for
 
   function refreshControls() {
     if (railWide !== railKey()) buildRail();
@@ -1761,7 +1784,7 @@ html.compact .card canvas { height: 160px; }
   function applyProject(p, fallbackName) {
     pushUndo(true);
     state.P = p.P;
-    state.prof = p.prof;
+    state.prof = p.prof; NS = state.prof.length;
     state.nextId = 1;
     state.elems = p.elements.map(e => ({ id: state.nextId++, ...e }));
     state.selId = null;

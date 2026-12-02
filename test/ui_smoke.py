@@ -301,6 +301,39 @@ async def main():
         await pg.select_option("#preset", label="Clean 50 Ω line")
         check("an example without the flag turns the option off", (await st(ln))[:2] == [2, False] and await pg.is_hidden("#gearDot"))
 
+        # ---- experimental cell count: Lite 250, Default 500, High 1000 ----
+        cells = "[__tdrState.prof.length, document.querySelector('[data-cells][aria-pressed=true]').dataset.cells, document.querySelector('#gearDot').hidden]"
+        mid = "document.querySelector('#fread').innerText.split('\\n').find(l => l.startsWith('At '))"
+        await pg.select_option("#preset", label="Board launch + via stub")
+        await pg.wait_for_timeout(200)
+        s500 = await st(mid)
+        check("the default is 500 cells", await st(cells) == [500, "500", True])
+        await pg.click("#gear"); await pg.click("[data-cells='1000']"); await pg.keyboard.press("Escape")
+        await pg.wait_for_timeout(200)
+        check("High: 1000 cells, each cell split, the same S-parameters", await st(cells) == [1000, "1000", False] and await st(mid) == s500
+              and "Cell 2 mil" in await pg.inner_text("#tread"), [await st(cells), s500, await st(mid)])
+        async with pg.expect_download() as dl_info:
+            await pg.click("#projJson")
+        hi_doc = json.loads(pathlib.Path(await (await dl_info.value).path()).read_text())
+        check("a High project saves 1000 cells", hi_doc["profile"]["cells"] == 1000 and sum(r[1] for r in hi_doc["profile"]["runs"]) == 1000)
+        await pg.click("#gear"); await pg.click("[data-cells='250']"); await pg.keyboard.press("Escape")
+        await pg.wait_for_timeout(200)
+        check("Lite: 250 cells, merged, and it says Undo restores them", await st(cells) == [250, "250", False]
+              and "Undo restores" in await pg.inner_text("#projStatus") and len(errors) == 0, [await st(cells), errors[:2]])
+        await pg.click("[data-tool=draw]")
+        await pg.mouse.move(cv["x"] + cv["width"] * 0.5, cv["y"] + cv["height"] * 0.3); await pg.mouse.down()
+        await pg.mouse.move(cv["x"] + cv["width"] * 0.55, cv["y"] + cv["height"] * 0.3, steps=4); await pg.mouse.up()
+        check("painting works on 250 cells", await st("__tdrState.prof.length === 250 && new Set(__tdrState.prof).size > 3") and len(errors) == 0, errors[:2])
+        await pg.click("#undo"); await pg.click("#undo")
+        check("Undo goes back to the 1000 cells", await st(cells) == [1000, "1000", False] and await st(mid) == s500)
+        tmp.write_text(json.dumps(hi_doc))
+        await pg.select_option("#preset", label="Clean 50 Ω line")
+        check("an example opens on 500 cells again", await st(cells) == [500, "500", True])
+        await pg.set_input_files("#projFile", str(tmp))
+        await pg.wait_for_timeout(200)
+        check("opening the High project brings back 1000 cells", await st(cells) == [1000, "1000", False] and await st(mid) == s500)
+        await pg.select_option("#preset", label="Clean 50 Ω line")
+
         # ---- Shift + scroll over the plot sizes the brush ----
         brush = "[__tdrState.brushMil, +document.querySelector('#brush').value]"
         await pg.click("[data-tool=push]")

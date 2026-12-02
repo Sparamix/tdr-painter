@@ -49,8 +49,8 @@ If something looks wrong or could teach better, please
 
 ## What you can do
 
-- **Paint** the profile on the TDR Canvas with Draw, Push / pull, Plateau, Smooth and Erase. Short bumps are labeled with their
-  equivalent lumped L or C.
+- **Paint** the profile on the TDR Canvas with Draw, Push / pull, Plateau, Smooth and Erase; Shift + scroll over the
+  plot sizes the brush. Short bumps are labeled with their equivalent lumped L or C.
 - **Drop in** a shunt C, series L, series R, a stub (open, like a via stub, or shorted to ground) or a resistive
   attenuator (a T pad between Zin and Zout). Drag the chips along the strip under the plot; set copies and pitch for
   periodic loading; **Lock** an element, **Clone** it, or untick **Enabled** for a quick before and after.
@@ -63,7 +63,9 @@ If something looks wrong or could teach better, please
   switched off.
 - **Arrange** the side panel with the arrows on each group (Shift+click moves to the top or bottom). The sun/moon
   button beside the gear switches light and dark. Settings (the gear) holds imperial or metric units, a compact
-  layout for laptop screens (on by default in short windows) and the experimental wide impedance range.
+  layout for laptop screens (on by default in short windows) and three experimental options: a wide impedance
+  range (1 mΩ to 1 MΩ), a wide length range (1 mm to 1000 mm) and the number of cells along the line (250, 500 or
+  1000).
 - **Save** a project as a `.tdrp` file and **Open** it later, or drop it onto the page. **Export JSON** writes the
   same project as readable text; **Copy .s2p text** exports the current S-parameters as Touchstone.
   See [doc/FILE_FORMAT.md](doc/FILE_FORMAT.md).
@@ -140,8 +142,8 @@ against your board).
 
 Numbers in brackets refer to the [References](#references) below.
 
-- The profile is 500 equal cells. Each cell is a uniform lossy line of its painted impedance; lumped elements sit on
-  cell boundaries. S-parameters come from the ABCD cascade [1, Sec. 4.4], converted to S with port impedances Z_Tx
+- The profile is 500 equal cells (250 or 1000 with the experimental cell-count setting). Each cell is a uniform
+  lossy line of its painted impedance; lumped elements sit on cell boundaries. S-parameters come from the ABCD cascade [1, Sec. 4.4], converted to S with port impedances Z_Tx
   and Z_Rx that may differ [2, Table III], so they are exact for that structure.
 - R′ and L′ scale with Z and C′ with 1/Z, so loss per inch is the same everywhere and only reflections change with
   what you paint.

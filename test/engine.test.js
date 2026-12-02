@@ -421,6 +421,34 @@ const db = (r, i) => 20 * Math.log10(mag(r, i));
   }
 }
 
+// 11j) Experimental cell count: 250, 500 or 1000 cells. Splitting cells is the same circuit; merging is close, and a
+//      shape sampled on more cells converges; a project asks for a count with profile.cells.
+{
+  const ok = (name, cond, detail) => { if (!cond) fails++; console.log(`${cond ? 'PASS' : 'FAIL'}  ${name}${cond ? '' : '  ' + detail}`); };
+  const PJ = require(path.join(__dirname, '..', 'src', 'project.js'));
+  const P = { ...base }, prep = E.prepare(P);
+  const S = (prof) => E.solve(prep, E.buildCascade(prof, [], P));
+  const dS = (a, b) => { let m = 0; for (const k of ['s11r', 's11i', 's21r', 's21i', 's22r', 's22i']) for (let i = 0; i < prep.nf; i++) m = Math.max(m, Math.abs(a[k][i] - b[k][i])); return m; };
+  const shape = (x) => 50 + 8 * Math.sin(2 * Math.PI * x / 0.22) - 12 * Math.exp(-0.5 * ((x - 0.9) / 0.03) ** 2);   // ohm at x in
+  const sampled = (n) => Float64Array.from({ length: n }, (_, i) => shape((i + 0.5) / n * P.lenIn));
+  const p500 = sampled(500), up = PJ.resample(p500, 1000);
+  ok('resample 500 -> 1000 -> 500 gives the profile back', up.length === 1000 && PJ.resample(up, 500).every((v, i) => Math.abs(v - p500[i]) < 1e-12));
+  check('1000 cells split from 500: same S-parameters (max |dS|)', dS(S(up), S(p500)), 0, 1e-12);
+  ok('250 -> 1000 splits each cell in four', PJ.resample(sampled(250), 1000).every((v, i, a) => v === a[i - i % 4]));
+  const pair = PJ.resample(Float64Array.from({ length: 500 }, (_, i) => i % 2 ? 60 : 40), 250);
+  check('merging a 40 and a 60 ohm cell gives their geometric mean', pair[7], Math.sqrt(2400), 1e-12);
+  check('250 cells merged from 500: close to the 500-cell S-parameters (max |dS|)', dS(S(PJ.resample(p500, 250)), S(p500)), 0, 0.01);
+  const ref = S(sampled(4000)), e250 = dS(S(sampled(250)), ref), e500 = dS(S(p500), ref), e1000 = dS(S(sampled(1000)), ref);
+  ok('a shape sampled on 250, 500 and 1000 cells converges, about four times closer per doubling',
+    e250 / e500 > 3 && e250 / e500 < 5 && e500 / e1000 > 3 && e500 / e1000 < 5 && e1000 < 5e-4, `${e250.toExponential(2)} ${e500.toExponential(2)} ${e1000.toExponential(2)}`);
+  const file = (cells, runs) => ({ format: PJ.FORMAT, formatVersion: 1, params: {}, profile: { cells, runs }, elements: [] });
+  ok('profile.cells 1000 opens on 1000 cells', PJ.parse(file(1000, [[50, 400], [40, 600]]), 500).prof.length === 1000);
+  ok('profile.cells 250 opens on 250 cells', PJ.parse(file(250, [[50, 250]]), 500).prof.length === 250);
+  ok('any other count is resampled to 500, as before', PJ.parse(file(123, [[50, 100], [40, 23]]), 500).prof.length === 500 && PJ.parse(file(undefined, [[50, 77]]), 500).prof.length === 500);
+  const r = PJ.parse(file(1000, [[50, 400], [40, 600]]), 500);
+  ok('a 1000-cell profile keeps its run lengths', r.prof[399] === 50 && r.prof[400] === 40 && JSON.stringify(PJ.encodeProfile(r.prof)) === '[[50,400],[40,600]]');
+}
+
 // 11g) Side-panel order from the view: known names once, missing ones appended in the default order
 {
   const PJ = require(path.join(__dirname, '..', 'src', 'project.js'));

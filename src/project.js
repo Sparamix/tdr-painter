@@ -34,6 +34,9 @@
   const WIDE = [0.001, 1e6];
   // Experimental "Allow very short and very long lines" (params.extremeLen): the length may go from 1 mm to 1000 mm.
   const LEN_WIDE = [1 / 25.4, 1000 / 25.4];
+  // Experimental cell count: the profile is 500 cells; Lite halves that and High doubles it. A project asks for
+  // one of them with profile.cells.
+  const CELLS = [250, 500, 1000];
   const ELEMENT = {
     types: ['C', 'L', 'R', 'stub', 'pad'],
     value: { C: [0.005, 1], L: [0.01, 2], R: [0.01, 25], pad: [0.1, 60] },     // pF, nH, ohm, dB
@@ -58,6 +61,22 @@
   const num = (v, lo, hi, dflt) => (typeof v === 'number' && isFinite(v)) ? Math.max(lo, Math.min(hi, v)) : dflt;
   const text = (v, max) => typeof v === 'string' ? v.replace(/[\u0000-\u001f\u007f]/g, ' ').trim().slice(0, max) : '';
 
+  /** A profile on n cells, where n and the profile's length are among CELLS (so the ratio is 2 or 4).
+   *  Up: each cell is split into equal parts, which is the same circuit. Down: k neighbours become one cell of
+   *  sqrt(sum Z / sum 1/Z), the geometric mean for two. That keeps the group's total inductance (sum of Z·τ) and
+   *  capacitance (sum of τ/Z) product and its delay, so a feature much shorter than a wavelength reads the same. */
+  function resample(prof, n) {
+    const m = prof.length, out = new Float64Array(n);
+    if (n >= m) { const k = n / m; for (let i = 0; i < n; i++) out[i] = prof[Math.floor(i / k)]; return out; }
+    const k = m / n;
+    for (let i = 0; i < n; i++) {
+      let sz = 0, sy = 0;
+      for (let j = i * k; j < (i + 1) * k; j++) { sz += prof[j]; sy += 1 / prof[j]; }
+      out[i] = Math.sqrt(sz / sy);
+    }
+    return out;
+  }
+
   /** Run-length encode a profile as [[ohms, cells], ...], rounded by quantZ. */
   function encodeProfile(prof) {
     const runs = [];
@@ -71,7 +90,9 @@
     return runs;
   }
 
-  /** Validate a parsed project object. Returns {name, P, prof, elements, view, example}; throws Error with a readable message. */
+  /** Validate a parsed project object. Returns {name, P, prof, elements, view, example}; throws Error with a readable message.
+   *  The profile comes back on ns cells, unless the file asks for one of the other cell counts in CELLS
+   *  (profile.cells), in which case it comes back on that many. */
   function parse(obj, ns) {
     if (!obj || typeof obj !== 'object' || obj.format !== FORMAT) throw new Error('That file isn’t a TDR Painter project.');
     if ((obj.formatVersion | 0) > FORMAT_VERSION) throw new Error(`That project was saved by a newer TDR Painter (format ${obj.formatVersion | 0}). Update the page to open it.`);
@@ -95,6 +116,7 @@
       if (cells.length >= 100000) break;
     }
     if (!cells.length) throw new Error('That project has no impedance profile.');
+    if (CELLS.includes(obj.profile.cells)) ns = obj.profile.cells;
     const prof = new Float64Array(ns);   // resample if the file uses a different cell count
     for (let i = 0; i < ns; i++) prof[i] = cells[Math.min(cells.length - 1, Math.floor((i + 0.5) / ns * cells.length))];
     const elements = [];
@@ -144,7 +166,7 @@
     return { name: text(obj.name, 80), P, prof, elements, view, units, panels, example };
   }
 
-  const api = { FORMAT, FORMAT_VERSION, DEFAULTS, FLAGS, LIMITS, Z_LIMITS, WIDE, LEN_WIDE, ELEMENT, PANELS, CATEGORIES, limits, lenLimits, quantZ, normalizeLoss, encodeProfile, parse };
+  const api = { FORMAT, FORMAT_VERSION, DEFAULTS, FLAGS, LIMITS, Z_LIMITS, WIDE, LEN_WIDE, CELLS, ELEMENT, PANELS, CATEGORIES, limits, lenLimits, quantZ, normalizeLoss, resample, encodeProfile, parse };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   else root.TDRProject = api;
 })(typeof window !== 'undefined' ? window : globalThis);
