@@ -44,7 +44,10 @@ jobs:
         run: git diff --exit-code -- dist/ || { echo "::error::dist/ differs from a fresh build at $TAG"; exit 1; }
       - name: Release notes from the changelog
         run: |
-          awk -v v="$VERSION" '/^## /{ if (on) exit; on = ($2 == v); next } on' CHANGELOG.md | sed -e '/./,$!d' > notes.md
+          # The section under "## X.Y.Z"; its links to files in the repository are made absolute, at this tag,
+          # because a release page resolves relative links against itself.
+          awk -v v="$VERSION" '/^## /{ if (on) exit; on = ($2 == v); next } on' CHANGELOG.md | sed -e '/./,$!d' \
+            | sed -E "s#\]\(([^)\#:]+(\#[^)]*)?)\)#](https://github.com/$GITHUB_REPOSITORY/blob/$TAG/\1)#g" > notes.md
           [ -s notes.md ] || { echo "::error::CHANGELOG.md has no section '## $VERSION'"; exit 1; }
           printf '\n---\n**Run it.** Online: https://sparamix.github.io/tdr-painter/ (the current build). Offline: download `tdr-painter-%s.html` below and open it in your browser. It is one self-contained page and needs no network; the same file is `dist/index.html` in the source ZIP.\n' "$VERSION" >> notes.md
           cat notes.md
