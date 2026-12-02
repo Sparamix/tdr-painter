@@ -16,7 +16,8 @@ You don't have to take that on trust:
 - **The tests check it.** `npm test` fails if a network or storage API, or any external URL, appears in the build.
   `test/ui_smoke.py` drives the page in Chromium, fails on any request beyond the page file, and confirms the CSP
   blocks a deliberate `fetch`.
-- **It works offline.** Download a release, unzip it and open `dist/index.html` from disk; nothing needs a server.
+- **It works offline.** Download the page from a release (one `.html` file, the same as `dist/index.html`) and open
+  it from disk; nothing needs a server.
 
 **About the hosted copy.** The page itself sends nothing, but loading it from
 [sparamix.github.io](https://sparamix.github.io/tdr-painter/) is a request to GitHub, and GitHub Pages logs every
