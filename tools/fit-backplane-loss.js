@@ -1,11 +1,11 @@
 #!/usr/bin/env node
 // SPDX-License-Identifier: GPL-3.0-or-later
 // Copyright (C) 2026 Giorgi Maghlakelidze. Part of TDR Painter (Sparamix).
-// Fits the loss of the two backplane examples to the measured insertion loss of the same channels.
+// Fits the loss of the two backplane examples to the reference insertion loss of the same channels.
 // Reads examples/42-backplane-short.json and 43-backplane-long.json (run tools/make-examples.js first) and
 // tools/data/il_ch2_digitized.csv and il_ch7_digitized.csv (|SDD21| in dB, digitized from the channels' plot).
 // For each, it finds the Df and skin-effect loss, on the page's slider steps, that bring the page's insertion loss
-// closest (least squares in dB) to the measured one from 1 GHz up to where the measured curve's resonances start.
+// closest (least squares in dB) to the reference from 1 GHz up to where the reference curve's resonances start.
 // The painted profile, DC resistance and everything else stay as the example has them. Prints the result; copy it
 // into tools/make-examples.js by hand.
 'use strict';

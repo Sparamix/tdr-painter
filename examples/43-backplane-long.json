@@ -2030,7 +2030,7 @@
  "example": {
   "category": "Realistic channels",
   "order": 43,
-  "note": "A second channel, with a longer backplane section: cards near 42 and 44 Ω, a backplane near 43 to 45 Ω, and connectors with a sharper dip and peak, painted at true delay. Its measured loss is lower, so the fitted Df is about half the shorter channel’s; the fit holds to 16 GHz. At the far end the TDR climbs to about 51.5 Ω, not 50: the series resistance of the whole channel adds up. As in the shorter channel, the painted profile has the loss taken out; tick Lossless transmission line to see it.",
+  "note": "A second approximate backplane channel, with a longer backplane section: cards near 42 and 44 Ω, a backplane near 43 to 45 Ω, and connectors with a sharper dip and peak, painted at true delay. Its reference loss is lower, so the fitted Df is about half the shorter channel’s; the fit holds to 16 GHz. At the far end the TDR climbs to about 51.5 Ω, not 50: the series resistance of the whole channel adds up. As in the shorter channel, the painted profile has the loss taken out; tick Lossless transmission line to see it.",
   "author": "TDR Painter"
  }
 }

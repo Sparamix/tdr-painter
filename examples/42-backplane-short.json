@@ -2014,7 +2014,7 @@
  "example": {
   "category": "Realistic channels",
   "order": 42,
-  "note": "A card, a connector, a backplane, a connector and a card, painted at true delay from a single-ended TDR of one line of a differential pair. The cards sit near 48 Ω and the backplane near 43.5 Ω; each connector dips, then peaks. Df and skin-effect loss are fitted so the insertion loss follows the channel’s measured SDD21 to 11 GHz; above that the measured loss falls faster, with resonances this 1-D model does not reproduce. The measured TDR already includes the loss, so the painted profile has it taken out: tick Lossless transmission line to see it.",
+  "note": "An approximate representation of a backplane channel with its discontinuities: a card, a connector, a backplane, a connector and a card, painted at true delay from a single-ended reference TDR. The cards sit near 48 Ω and the backplane near 43.5 Ω; each connector dips, then peaks. Df and skin-effect loss are fitted so the insertion loss follows the reference SDD21 to 11 GHz; above that the reference falls faster, with resonances this 1-D model does not reproduce. The reference TDR already includes the loss, so the painted profile has it taken out: tick Lossless transmission line to see it.",
   "author": "TDR Painter"
  }
 }
